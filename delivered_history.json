@@ -17,7 +17,8 @@
     "HLD: Designing a Distributed Search Autocomplete / Typeahead Engine",
     "HLD: Designing a Collaborative Real-Time Document Editor (Google Docs / Figma)",
     "LLD: Live Cricket Scoreboard Provider with Observer Pattern (Cricbuzz)",
-    "HLD: Designing Distributed Locks with Redlock Algorithm & Fencing Tokens"
+    "HLD: Designing Distributed Locks with Redlock Algorithm & Fencing Tokens",
+    "HLD: Designing CQRS & Event Sourcing Architecture for Auditable Financial Ledgers"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -108,7 +109,12 @@
     "deepseek-ai/DeepInfer",
     "google-research/harness2",
     "BaaRai/ARTEX",
-    "Zagitta/gpu-unlock"
+    "Zagitta/gpu-unlock",
+    "tangency-labs/solidcraft",
+    "jesseduffield/lazydocker",
+    "QuantumNous/new-api",
+    "NVIDIA/SkillSpector",
+    "Tencent/LoopForge"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -179,6 +185,10 @@
     "BiSAT: Bidirectionally Aligned Semantic-Acoustic Tokenization for Speech Language Models",
     "InitFree-SfM: When Initialization-Free Bundle Adjustment meets Learned Structure-from-Motion",
     "PocketBase has moved off GitHub",
-    "Lua as a Query Language"
+    "Lua as a Query Language",
+    "Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries",
+    "Revisiting LLMs as Context Engineers",
+    "Optimizing Rustc's next trait solver",
+    "Elephant in the Server Room: >50% of WordPress Sites Run PHP That's EOL by Jan"
   ]
 }
