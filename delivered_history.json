@@ -16,7 +16,8 @@
     "LLD: Order Management & Fulfillment Pipeline with State Pattern",
     "HLD: Designing a Distributed Search Autocomplete / Typeahead Engine",
     "HLD: Designing a Collaborative Real-Time Document Editor (Google Docs / Figma)",
-    "LLD: Live Cricket Scoreboard Provider with Observer Pattern (Cricbuzz)"
+    "LLD: Live Cricket Scoreboard Provider with Observer Pattern (Cricbuzz)",
+    "HLD: Designing Distributed Locks with Redlock Algorithm & Fencing Tokens"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -102,7 +103,12 @@
     "lyswhut/lx-music-desktop",
     "CherryHQ/cherry-studio",
     "FoundationAgents/OpenManus",
-    "hesreallyhim/awesome-claude-code"
+    "hesreallyhim/awesome-claude-code",
+    "wheresryan22/anatomy",
+    "deepseek-ai/DeepInfer",
+    "google-research/harness2",
+    "BaaRai/ARTEX",
+    "Zagitta/gpu-unlock"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -169,6 +175,10 @@
     "LayoutRecall: Preserving Appearance in Multi-Round 3D Layout-Controlled Image Editing",
     "Damped Atomic Wave Integration Neurons (DAWIN): A Universal Primitive for Continuous-Time Spatiotemporal Learning",
     "BiSAT: Bidirectionally Aligned Semantic\u2011Acoustic Tokenization for Speech Language Models",
-    "Google's DeepCrossAttention achieves comparable model quality up to 3x faster"
+    "Google's DeepCrossAttention achieves comparable model quality up to 3x faster",
+    "BiSAT: Bidirectionally Aligned Semantic-Acoustic Tokenization for Speech Language Models",
+    "InitFree-SfM: When Initialization-Free Bundle Adjustment meets Learned Structure-from-Motion",
+    "PocketBase has moved off GitHub",
+    "Lua as a Query Language"
   ]
 }
