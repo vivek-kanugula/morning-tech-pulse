@@ -19,7 +19,8 @@
     "LLD: Live Cricket Scoreboard Provider with Observer Pattern (Cricbuzz)",
     "HLD: Designing Distributed Locks with Redlock Algorithm & Fencing Tokens",
     "HLD: Designing CQRS & Event Sourcing Architecture for Auditable Financial Ledgers",
-    "HLD: Designing Gossip Protocols & Decentralized Node Failure Detection"
+    "HLD: Designing Gossip Protocols & Decentralized Node Failure Detection",
+    "LLD: File System Directory Structure with Composite Pattern"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -120,7 +121,12 @@
     "gitroomhq/postiz-app",
     "MHSanaei/3x-ui",
     "FeijiangHan/PaperForge",
-    "fastfetch-cli/fastfetch"
+    "fastfetch-cli/fastfetch",
+    "Imbad0202/academic-research-skills",
+    "K-Dense-AI/scientific-agent-skills",
+    "zylon-ai/private-gpt",
+    "deepfakes/faceswap",
+    "freqtrade/freqtrade"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -199,6 +205,10 @@
     "So Many Ways to Multiply 3\u00d73 Matrices: A Large Dataset of Rank\u201123 Schemes",
     "Pretrained Tabular Features and the Measurement of Financial Proximity",
     "Post\u2011Quantum Encryption Adoption",
-    "If you want failover to work well, use it often"
+    "If you want failover to work well, use it often",
+    "PocketRL: Memory\u2011Efficient RL Fine\u2011Tuning for 7B Models on a Single RTX\u202f5090",
+    "Open\u2011Vocabulary Change Detection Unifies Text and Visual Prompts",
+    "Jojo4D Enables 4D Reconstruction from Sparse Dynamic Camera Setups",
+    "Rust Allocator Landscape Stabilizes in 2026"
   ]
 }
