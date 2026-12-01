@@ -21,7 +21,8 @@
     "HLD: Designing CQRS & Event Sourcing Architecture for Auditable Financial Ledgers",
     "HLD: Designing Gossip Protocols & Decentralized Node Failure Detection",
     "LLD: File System Directory Structure with Composite Pattern",
-    "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)"
+    "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)",
+    "HLD: Designing Distributed Consensus using the Raft Protocol"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -132,7 +133,12 @@
     "anomalyco/rune",
     "whitecircle/halo",
     "doop-design/doop",
-    "Homebrew/homebrew-core"
+    "Homebrew/homebrew-core",
+    "upscayl/upscayl",
+    "nicholas-fedor/watchtower",
+    "toeverything/AFFiNE",
+    "elastic/kibana",
+    "golemcloud/golem"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -219,6 +225,10 @@
     "EnRealWorld: 4D World Creation as Agentic Engineering",
     "Latent Prior GANs: Adversarial Learning for Targeted Generation\u2011Time Decoder Finetuning",
     "Metric 4D Modeling for Embodied Perception",
-    "Streaming Tax: Can Streaming VLMs Replace Their Offline Parents?"
+    "Streaming Tax: Can Streaming VLMs Replace Their Offline Parents?",
+    "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
+    "Searching Ultra-Long Videos with Decision Models",
+    "Memryoshka: Adaptive-Fidelity Video Memory for Streaming VLMs",
+    "Terrain-Grounded Imagination: Training Perceptive Legged Locomotion through a World Model"
   ]
 }
