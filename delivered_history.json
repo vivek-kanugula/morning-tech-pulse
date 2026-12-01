@@ -20,7 +20,8 @@
     "HLD: Designing Distributed Locks with Redlock Algorithm & Fencing Tokens",
     "HLD: Designing CQRS & Event Sourcing Architecture for Auditable Financial Ledgers",
     "HLD: Designing Gossip Protocols & Decentralized Node Failure Detection",
-    "LLD: File System Directory Structure with Composite Pattern"
+    "LLD: File System Directory Structure with Composite Pattern",
+    "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -126,7 +127,12 @@
     "K-Dense-AI/scientific-agent-skills",
     "zylon-ai/private-gpt",
     "deepfakes/faceswap",
-    "freqtrade/freqtrade"
+    "freqtrade/freqtrade",
+    "mastra-ai/mastra",
+    "anomalyco/rune",
+    "whitecircle/halo",
+    "doop-design/doop",
+    "Homebrew/homebrew-core"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -209,6 +215,10 @@
     "PocketRL: Memory\u2011Efficient RL Fine\u2011Tuning for 7B Models on a Single RTX\u202f5090",
     "Open\u2011Vocabulary Change Detection Unifies Text and Visual Prompts",
     "Jojo4D Enables 4D Reconstruction from Sparse Dynamic Camera Setups",
-    "Rust Allocator Landscape Stabilizes in 2026"
+    "Rust Allocator Landscape Stabilizes in 2026",
+    "EnRealWorld: 4D World Creation as Agentic Engineering",
+    "Latent Prior GANs: Adversarial Learning for Targeted Generation\u2011Time Decoder Finetuning",
+    "Metric 4D Modeling for Embodied Perception",
+    "Streaming Tax: Can Streaming VLMs Replace Their Offline Parents?"
   ]
 }
