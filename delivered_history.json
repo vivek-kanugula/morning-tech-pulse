@@ -22,7 +22,8 @@
     "HLD: Designing Gossip Protocols & Decentralized Node Failure Detection",
     "LLD: File System Directory Structure with Composite Pattern",
     "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)",
-    "HLD: Designing Distributed Consensus using the Raft Protocol"
+    "HLD: Designing Distributed Consensus using the Raft Protocol",
+    "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -138,7 +139,12 @@
     "nicholas-fedor/watchtower",
     "toeverything/AFFiNE",
     "elastic/kibana",
-    "golemcloud/golem"
+    "golemcloud/golem",
+    "keptinventory/kept",
+    "anbeime/skill",
+    "ACAne0320/Tomoru",
+    "webbrain-one/webbrain",
+    "gelenmedya/rustyfiles"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -229,6 +235,10 @@
     "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
     "Searching Ultra-Long Videos with Decision Models",
     "Memryoshka: Adaptive-Fidelity Video Memory for Streaming VLMs",
-    "Terrain-Grounded Imagination: Training Perceptive Legged Locomotion through a World Model"
+    "Terrain-Grounded Imagination: Training Perceptive Legged Locomotion through a World Model",
+    "Omni-modal Compression can be Surprisingly Simple",
+    "Scaling Mixture-of-Experts Image Generators with Better Representations",
+    "PersonaFactory: Stylistic User Prompt Augmentation with Synthetic Persona Bank",
+    "Ty 1.0: Fast Python type checker and language server"
   ]
 }
