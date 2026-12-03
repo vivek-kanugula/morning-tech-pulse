@@ -24,7 +24,8 @@
     "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)",
     "HLD: Designing Distributed Consensus using the Raft Protocol",
     "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)",
-    "LLD: Splitwise Expense Sharing System with Debt Simplification Graph"
+    "LLD: Splitwise Expense Sharing System with Debt Simplification Graph",
+    "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -150,7 +151,12 @@
     "CapSoftware/Cap",
     "astral-sh/ty",
     "fleetdm/fleet",
-    "X1a0He/X1a0HeWeChatPlugin"
+    "X1a0He/X1a0HeWeChatPlugin",
+    "dromara/dax-pay",
+    "kortix-ai/CompanyOS",
+    "libnyanpasu/clash-nyanpasu",
+    "gvisor/gvisor",
+    "ardia-browser/ardia"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -249,6 +255,10 @@
     "On Evaluating User Simulators for Interactive Agents",
     "Representation-Augmented Diffusions",
     "SpecGUI: Co-Designing Phase-Specialised Speculative Decoding and Visual Token Pruning for Efficient GUI Agents",
-    "NSA advises immediate transition to post-quantum cryptography"
+    "NSA advises immediate transition to post-quantum cryptography",
+    "Dual-Camera Multi-Reference Smartphone Super-Resolution",
+    "Self-Improving Long-Horizon Reasoning by Learning Summaries from Local Continuations",
+    "Contact-WAM: Unifying Geometry and Touch in World Action Models",
+    "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries"
   ]
 }
