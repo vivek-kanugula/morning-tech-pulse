@@ -23,7 +23,8 @@
     "LLD: File System Directory Structure with Composite Pattern",
     "HLD: Designing a Real-Time Proximity Service (Yelp / Nearby Places)",
     "HLD: Designing Distributed Consensus using the Raft Protocol",
-    "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)"
+    "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)",
+    "LLD: Splitwise Expense Sharing System with Debt Simplification Graph"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -144,7 +145,12 @@
     "anbeime/skill",
     "ACAne0320/Tomoru",
     "webbrain-one/webbrain",
-    "gelenmedya/rustyfiles"
+    "gelenmedya/rustyfiles",
+    "chromium/chromium",
+    "CapSoftware/Cap",
+    "astral-sh/ty",
+    "fleetdm/fleet",
+    "X1a0He/X1a0HeWeChatPlugin"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -239,6 +245,10 @@
     "Omni-modal Compression can be Surprisingly Simple",
     "Scaling Mixture-of-Experts Image Generators with Better Representations",
     "PersonaFactory: Stylistic User Prompt Augmentation with Synthetic Persona Bank",
-    "Ty 1.0: Fast Python type checker and language server"
+    "Ty 1.0: Fast Python type checker and language server",
+    "On Evaluating User Simulators for Interactive Agents",
+    "Representation-Augmented Diffusions",
+    "SpecGUI: Co-Designing Phase-Specialised Speculative Decoding and Visual Token Pruning for Efficient GUI Agents",
+    "NSA advises immediate transition to post-quantum cryptography"
   ]
 }
