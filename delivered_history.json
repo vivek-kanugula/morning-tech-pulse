@@ -26,7 +26,8 @@
     "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)",
     "LLD: Splitwise Expense Sharing System with Debt Simplification Graph",
     "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication",
-    "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures"
+    "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures",
+    "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -162,7 +163,12 @@
     "RustPython/RustPython",
     "nightly-labs/openbot",
     "ranxianglei/billion-context",
-    "Forward-Future/scarlet"
+    "Forward-Future/scarlet",
+    "microsoft/winget-pkgs",
+    "yetone/magpie",
+    "zhouxiaoka/autoclip",
+    "ccfos/nightingale",
+    "smg-project/smg"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -269,6 +275,10 @@
     "Label\u2011Free Temporal Structure Recovery in Multimodal LLMs",
     "Critical Sequence Length Limits Gradient\u2011Noise Reduction in LLM Pre\u2011training",
     "Millie\u202f2 Streams a 177\u2011Billion\u2011Parameter Model on Phones with Million\u2011Token Context",
-    "Post\u2011Quantum Key Exchange Added to Tailscale v1.106"
+    "Post\u2011Quantum Key Exchange Added to Tailscale v1.106",
+    "Sol^{3}: Accelerating Video Diffusion for Free via Hierarchical Sparse Attention Routing",
+    "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+    "KnowinAgent-for-RoboDojo Technical Report",
+    "Post\u2011quantum key exchange in Tailscale v1.106"
   ]
 }
