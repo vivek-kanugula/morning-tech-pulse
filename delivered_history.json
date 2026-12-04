@@ -25,7 +25,8 @@
     "HLD: Designing Distributed Consensus using the Raft Protocol",
     "LLD: Elevator Dispatch System with Optimal Direction Scheduling (LOOK/SCAN)",
     "LLD: Splitwise Expense Sharing System with Debt Simplification Graph",
-    "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication"
+    "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication",
+    "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -156,7 +157,12 @@
     "kortix-ai/CompanyOS",
     "libnyanpasu/clash-nyanpasu",
     "gvisor/gvisor",
-    "ardia-browser/ardia"
+    "ardia-browser/ardia",
+    "AlistGo/alist",
+    "RustPython/RustPython",
+    "nightly-labs/openbot",
+    "ranxianglei/billion-context",
+    "Forward-Future/scarlet"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -259,6 +265,10 @@
     "Dual-Camera Multi-Reference Smartphone Super-Resolution",
     "Self-Improving Long-Horizon Reasoning by Learning Summaries from Local Continuations",
     "Contact-WAM: Unifying Geometry and Touch in World Action Models",
-    "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries"
+    "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries",
+    "Label\u2011Free Temporal Structure Recovery in Multimodal LLMs",
+    "Critical Sequence Length Limits Gradient\u2011Noise Reduction in LLM Pre\u2011training",
+    "Millie\u202f2 Streams a 177\u2011Billion\u2011Parameter Model on Phones with Million\u2011Token Context",
+    "Post\u2011Quantum Key Exchange Added to Tailscale v1.106"
   ]
 }
