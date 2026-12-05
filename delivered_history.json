@@ -27,7 +27,8 @@
     "LLD: Splitwise Expense Sharing System with Debt Simplification Graph",
     "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication",
     "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures",
-    "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding"
+    "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding",
+    "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -168,7 +169,12 @@
     "yetone/magpie",
     "zhouxiaoka/autoclip",
     "ccfos/nightingale",
-    "smg-project/smg"
+    "smg-project/smg",
+    "storytold/wordcraft",
+    "BerriAI/litellm",
+    "ersinkoc/phonebox",
+    "rcourtman/Pulse",
+    "CVEProject/cvelistV5"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -279,6 +285,10 @@
     "Sol^{3}: Accelerating Video Diffusion for Free via Hierarchical Sparse Attention Routing",
     "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
     "KnowinAgent-for-RoboDojo Technical Report",
-    "Post\u2011quantum key exchange in Tailscale v1.106"
+    "Post\u2011quantum key exchange in Tailscale v1.106",
+    "Copanion: Towards a Trustworthy Autonomous Research Agent",
+    "Seeing Through the Glare: Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal",
+    "ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments",
+    "BetterSPICE: Free, Open\u2011Source SPICE Circuit Simulator"
   ]
 }
