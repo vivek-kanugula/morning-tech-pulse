@@ -29,7 +29,8 @@
     "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures",
     "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding",
     "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation",
-    "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters"
+    "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters",
+    "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -180,7 +181,12 @@
     "seedds/nxnative",
     "experientiallabs/experiential",
     "chenhg5/cc-connect",
-    "storytold/vectorcraft"
+    "storytold/vectorcraft",
+    "pingdotgg/t3code",
+    "janestreet/agent_skills",
+    "Monica-Pass/Monica",
+    "0xDanielLopez/TweetFeed",
+    "chatgpt-helper-tech/airport-access"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -299,6 +305,10 @@
     "Seeing Through the Glare: A Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal",
     "IPE: Inverse Physics Engine for Video",
     "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
-    "OpenSSH: switch default key type generated to ECDSA NISTP384"
+    "OpenSSH: switch default key type generated to ECDSA NISTP384",
+    "Diffusion-Based View Synthesis Revisited",
+    "TMin: Efficiently Post-Training Terminal Agents Enables Studying Reward Hacking with Academic Compute",
+    "SkillVec: Extracting Composable Skills via Weight-Space Editing",
+    "Lost on Campus: Evaluating Embodied Spatial Reasoning of Vision-Language Models in the Wild"
   ]
 }
