@@ -28,7 +28,8 @@
     "HLD: Designing Geo-Distributed Multi-Region Databases with Active-Active Replication",
     "HLD: Designing Database Connection Pooling & Thread-Per-Core Architectures",
     "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding",
-    "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation"
+    "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation",
+    "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -174,7 +175,12 @@
     "BerriAI/litellm",
     "ersinkoc/phonebox",
     "rcourtman/Pulse",
-    "CVEProject/cvelistV5"
+    "CVEProject/cvelistV5",
+    "hashicorp/terraform",
+    "seedds/nxnative",
+    "experientiallabs/experiential",
+    "chenhg5/cc-connect",
+    "storytold/vectorcraft"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -289,6 +295,10 @@
     "Copanion: Towards a Trustworthy Autonomous Research Agent",
     "Seeing Through the Glare: Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal",
     "ARC3D: Agentic Reconstruction of Complete and Decomposable 3D Environments",
-    "BetterSPICE: Free, Open\u2011Source SPICE Circuit Simulator"
+    "BetterSPICE: Free, Open\u2011Source SPICE Circuit Simulator",
+    "Seeing Through the Glare: A Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal",
+    "IPE: Inverse Physics Engine for Video",
+    "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+    "OpenSSH: switch default key type generated to ECDSA NISTP384"
   ]
 }
