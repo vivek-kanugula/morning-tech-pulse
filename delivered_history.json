@@ -31,7 +31,8 @@
     "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation",
     "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters",
     "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)",
-    "LLD: ATM Machine System with Finite State Machine & Cash Dispenser"
+    "LLD: ATM Machine System with Finite State Machine & Cash Dispenser",
+    "HLD: Designing Load Balancing Algorithms: Weighted Least-Connections vs Peak EWMA"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -192,7 +193,12 @@
     "1jehuang/jcode",
     "meta/astryx",
     "lablup/backend.ai",
-    "DEEIX-AI/Winc"
+    "DEEIX-AI/Winc",
+    "elboletaire/manga-downloader",
+    "Ray-lea/Argus",
+    "elie222/rakazo",
+    "zephyrproject-rtos/zephyr",
+    "thesysdev/openui"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -319,6 +325,10 @@
     "SleepVLM: A Rule\u2011Grounded Vision\u2011Language Model for Auditable Sleep Staging",
     "Multimodal Scaling Laws for Task & Data\u2011Optimized Models of Visual Cortex",
     "Making open\u2011source models reliable research assistants for mathematicians",
-    "Open source firmware for MediaTek MT7601U USB WiFi cards"
+    "Open source firmware for MediaTek MT7601U USB WiFi cards",
+    "StereoViT: Stereo Vision Transformer for Robust Robot Manipulation",
+    "BLIP-3D: Fully Open Recipe and Data for Unified Text-to-3D and Image-to-3D Generation",
+    "AutoformBench: A Lean Formalization Benchmark for Advanced Mathematics",
+    "Making open\u2011source models reliable research assistants for mathematicians"
   ]
 }
