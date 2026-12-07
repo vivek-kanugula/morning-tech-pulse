@@ -30,7 +30,8 @@
     "HLD: Designing Distributed Object Storage with Reed-Solomon Erasure Coding",
     "LLD: Tic-Tac-Toe Game with N-Dimensional Scalable Board Validation",
     "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters",
-    "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)"
+    "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)",
+    "LLD: ATM Machine System with Finite State Machine & Cash Dispenser"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -186,7 +187,12 @@
     "janestreet/agent_skills",
     "Monica-Pass/Monica",
     "0xDanielLopez/TweetFeed",
-    "chatgpt-helper-tech/airport-access"
+    "chatgpt-helper-tech/airport-access",
+    "heygen-com/hyperframes",
+    "1jehuang/jcode",
+    "meta/astryx",
+    "lablup/backend.ai",
+    "DEEIX-AI/Winc"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -309,6 +315,10 @@
     "Diffusion-Based View Synthesis Revisited",
     "TMin: Efficiently Post-Training Terminal Agents Enables Studying Reward Hacking with Academic Compute",
     "SkillVec: Extracting Composable Skills via Weight-Space Editing",
-    "Lost on Campus: Evaluating Embodied Spatial Reasoning of Vision-Language Models in the Wild"
+    "Lost on Campus: Evaluating Embodied Spatial Reasoning of Vision-Language Models in the Wild",
+    "SleepVLM: A Rule\u2011Grounded Vision\u2011Language Model for Auditable Sleep Staging",
+    "Multimodal Scaling Laws for Task & Data\u2011Optimized Models of Visual Cortex",
+    "Making open\u2011source models reliable research assistants for mathematicians",
+    "Open source firmware for MediaTek MT7601U USB WiFi cards"
   ]
 }
