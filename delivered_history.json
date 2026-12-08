@@ -32,7 +32,8 @@
     "HLD: Designing Consistent Hashing & Ring Topologies for Dynamic Elastic Clusters",
     "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)",
     "LLD: ATM Machine System with Finite State Machine & Cash Dispenser",
-    "HLD: Designing Load Balancing Algorithms: Weighted Least-Connections vs Peak EWMA"
+    "HLD: Designing Load Balancing Algorithms: Weighted Least-Connections vs Peak EWMA",
+    "HLD: Designing a Distributed Metrics Collection & Alerting Platform (Datadog)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -198,7 +199,12 @@
     "Ray-lea/Argus",
     "elie222/rakazo",
     "zephyrproject-rtos/zephyr",
-    "thesysdev/openui"
+    "thesysdev/openui",
+    "JuneYaooo/rea-video",
+    "libracoder/kiri",
+    "NVIDIA/cosmos",
+    "block/buzz",
+    "onyx-dot-app/onyx"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -329,6 +335,10 @@
     "StereoViT: Stereo Vision Transformer for Robust Robot Manipulation",
     "BLIP-3D: Fully Open Recipe and Data for Unified Text-to-3D and Image-to-3D Generation",
     "AutoformBench: A Lean Formalization Benchmark for Advanced Mathematics",
-    "Making open\u2011source models reliable research assistants for mathematicians"
+    "Making open\u2011source models reliable research assistants for mathematicians",
+    "BLIP-Live-Jev Introduces a Dedicated Response Decision Controller for Proactive Video Assistants",
+    "Level of Detail (LoD) Attention Offers Resolution\u2011Based Sparse Computation",
+    "Security Flaw Allows Unprivileged Users to Hijack TCP Ports on Linux Kernels Since 4.11",
+    "Cohere Transcribe 2 Releases an Open\u2011Weight Speech\u2011to\u2011Text Model"
   ]
 }
