@@ -33,7 +33,8 @@
     "HLD: Designing an Event-Driven Architecture with Partitioned Commit Logs (Kafka)",
     "LLD: ATM Machine System with Finite State Machine & Cash Dispenser",
     "HLD: Designing Load Balancing Algorithms: Weighted Least-Connections vs Peak EWMA",
-    "HLD: Designing a Distributed Metrics Collection & Alerting Platform (Datadog)"
+    "HLD: Designing a Distributed Metrics Collection & Alerting Platform (Datadog)",
+    "HLD: Designing a Distributed URL Shortener (TinyURL / Bitly) at Scale"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -204,7 +205,12 @@
     "libracoder/kiri",
     "NVIDIA/cosmos",
     "block/buzz",
-    "onyx-dot-app/onyx"
+    "onyx-dot-app/onyx",
+    "Arindam200/awesome-ai-apps",
+    "nexu-io/opengame",
+    "ardatan/graphql-mesh",
+    "is-a-dev/register",
+    "unoplatform/uno"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -339,6 +345,10 @@
     "BLIP-Live-Jev Introduces a Dedicated Response Decision Controller for Proactive Video Assistants",
     "Level of Detail (LoD) Attention Offers Resolution\u2011Based Sparse Computation",
     "Security Flaw Allows Unprivileged Users to Hijack TCP Ports on Linux Kernels Since 4.11",
-    "Cohere Transcribe 2 Releases an Open\u2011Weight Speech\u2011to\u2011Text Model"
+    "Cohere Transcribe 2 Releases an Open\u2011Weight Speech\u2011to\u2011Text Model",
+    "Proximal Actor-Critic Improves Sample Efficiency in Long-Horizon RL",
+    "BIG-FOMO Scales Brain MRI Foundation Models to Handle Classification and Segmentation",
+    "Linux Kernel 4.11 Vulnerability Allows Unprivileged TCP Port Hijacking",
+    "HashiCorp Security Breach Exposes CI System Secrets"
   ]
 }
