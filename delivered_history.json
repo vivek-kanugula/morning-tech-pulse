@@ -34,7 +34,8 @@
     "LLD: ATM Machine System with Finite State Machine & Cash Dispenser",
     "HLD: Designing Load Balancing Algorithms: Weighted Least-Connections vs Peak EWMA",
     "HLD: Designing a Distributed Metrics Collection & Alerting Platform (Datadog)",
-    "HLD: Designing a Distributed URL Shortener (TinyURL / Bitly) at Scale"
+    "HLD: Designing a Distributed URL Shortener (TinyURL / Bitly) at Scale",
+    "HLD: Designing Read-Your-Own-Writes Consistency under Asynchronous Replication Lag"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -210,7 +211,12 @@
     "nexu-io/opengame",
     "ardatan/graphql-mesh",
     "is-a-dev/register",
-    "unoplatform/uno"
+    "unoplatform/uno",
+    "Zie619/n8n-workflows",
+    "volcengine/OpenViking",
+    "nocobase/nocobase",
+    "google/anneal",
+    "justrach/nanoui"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -349,6 +355,10 @@
     "Proximal Actor-Critic Improves Sample Efficiency in Long-Horizon RL",
     "BIG-FOMO Scales Brain MRI Foundation Models to Handle Classification and Segmentation",
     "Linux Kernel 4.11 Vulnerability Allows Unprivileged TCP Port Hijacking",
-    "HashiCorp Security Breach Exposes CI System Secrets"
+    "HashiCorp Security Breach Exposes CI System Secrets",
+    "Advancing Multimodal Large Language Models for Oracle Bone Inscription Interpretation via Grounded Chain-of-Thought",
+    "Skill\u2011Routed Agentic Delegation for Tool\u2011Integrated Visual Reasoning",
+    "Wav2Nano: A 157\u202fKB Distilled Speech Model for On\u2011Device Vocal Affect Estimation",
+    "LoopViM: Looped Visual Memory Transformer"
   ]
 }
