@@ -36,7 +36,8 @@
     "HLD: Designing a Distributed Metrics Collection & Alerting Platform (Datadog)",
     "HLD: Designing a Distributed URL Shortener (TinyURL / Bitly) at Scale",
     "HLD: Designing Read-Your-Own-Writes Consistency under Asynchronous Replication Lag",
-    "LLD: Online Shopping Cart & Discount Coupon Engine with Decorator Pattern"
+    "LLD: Online Shopping Cart & Discount Coupon Engine with Decorator Pattern",
+    "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -222,7 +223,12 @@
     "picolibc/picolibc",
     "roosterkid/openproxylist",
     "SoliSpirit/v2ray-configs",
-    "leanprover-community/mathlib4"
+    "leanprover-community/mathlib4",
+    "amosblomqvist/learnharness",
+    "lightpanda-io/browser",
+    "triton-lang/triton",
+    "acmesh-official/acme.sh",
+    "siyuan-note/siyuan"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -369,6 +375,10 @@
     "Task Vector Reuse Cuts Fine\u2011Tuning Cost for Large Models",
     "VLX\u2011Decide Enables Fast Decision Making for Multimodal Agents",
     "Sparse Streaming Architecture Brings Real\u2011Time Video Editing to Edge Devices",
-    "Anneal Brings Formal Verification to Rust via Lean\u202f4"
+    "Anneal Brings Formal Verification to Rust via Lean\u202f4",
+    "Agent\u2011Driven Quantization Recipes Cut LLM Serving Costs",
+    "Calibration\u2011Free Visual\u2011Inertial Odometry Works with Any Camera Lens",
+    "Theta Model Learns Directly from Neural Network Weights",
+    "Cisco Email Gateway Vulnerability Allows Unauthenticated Remote Code Execution"
   ]
 }
