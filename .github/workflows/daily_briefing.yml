@@ -1,12 +1,27 @@
 name: Daily Morning Tech Pulse Cloud Dispatcher
 
 on:
-  schedule:
-    # 02:17 UTC = 07:47 AM IST | Offset from '00' to avoid peak GitHub cron queue
-    - cron: '17 2 * * *'
-  workflow_dispatch: # Manual 1-click trigger from GitHub Actions UI
+  # NOTE: Native GitHub Actions `schedule` is intentionally disabled because free-tier
+  # cron queues routinely delay runs by 3-22 hours (causing duplicate odd-hour emails).
+  # External scheduler (cron-job.org) triggers `workflow_dispatch` at 02:17 UTC (07:47 AM IST).
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: "Bypass same-day IST idempotency guard"
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: "Generate PDF without sending email or mutating history"
+        required: false
+        type: boolean
+        default: false
   repository_dispatch:
-    types: [trigger-morning-pulse] # External cron-job.org webhook trigger (bulletproof backup)
+    types: [trigger-morning-pulse] # External cron webhook trigger
+
+concurrency:
+  group: morning-tech-pulse-dispatch
+  cancel-in-progress: false
 
 jobs:
   run-daily-pulse:
@@ -15,24 +30,24 @@ jobs:
       contents: write
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: 'pip'
 
       - name: Install Dependencies
         run: |
-          python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate n8n Workflow Schema
+      - name: Validate n8n Schema and Run Unit Tests
         run: |
           echo "Validating n8n JSON workflow schema..."
           python -m json.tool daily_tech_pulse_n8n.json > /dev/null
-          echo "n8n workflow JSON is valid."
+          echo "Running unit tests..."
+          python -m unittest discover -s tests -v
 
       - name: Run Morning Tech Pulse Dispatcher
         env:
@@ -41,20 +56,29 @@ jobs:
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_RUN: ${{ inputs.force_run || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
           python main.py
 
       - name: Persist Delivery History
-        if: always()
+        if: success()
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add delivered_history.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: persist delivered briefing history [skip ci]" && git push origin main)
+          if ! git diff --quiet || ! git diff --staged --quiet; then
+            git commit -m "chore: persist delivered briefing history [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push origin main && break
+              echo "Push attempt $attempt failed, retrying in 3s..."
+              sleep 3
+            done
+          fi
 
       - name: Upload PDF Artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: morning-tech-pulse-${{ github.run_number }}
           path: Morning_Tech_Pulse.pdf

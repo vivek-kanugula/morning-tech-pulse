@@ -1,4 +1,5 @@
 {
+  "last_delivered_date": "2026-12-10",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -380,5 +381,6 @@
     "Calibration\u2011Free Visual\u2011Inertial Odometry Works with Any Camera Lens",
     "Theta Model Learns Directly from Neural Network Weights",
     "Cisco Email Gateway Vulnerability Allows Unauthenticated Remote Code Execution"
-  ]
+  ],
+  "delivered_urls": []
 }

@@ -1,5 +1,9 @@
 {
   "name": "Daily Morning Tech Pulse & System Design Agent",
+  "settings": {
+    "timezone": "Asia/Kolkata",
+    "executionOrder": "v1"
+  },
   "nodes": [
     {
       "parameters": {
@@ -7,37 +11,39 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "30 7 * * *"
+              "expression": "47 7 * * *"
             }
           ]
         }
       },
       "id": "1",
-      "name": "Daily Schedule (07:30 AM)",
+      "name": "Daily Schedule (07:47 AM IST)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        200,
-        300
+        180,
+        320
       ]
     },
     {
       "parameters": {
         "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
-        "options": {}
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "2",
       "name": "Fetch Hacker News Top IDs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        200
+        420,
+        140
       ]
     },
     {
       "parameters": {
-        "url": "https://api.github.com/search/repositories?q=(ai+OR+llm)+stars:>100&sort=stars&order=desc&per_page=5",
+        "url": "={{ 'https://api.github.com/search/repositories?q=(ai+OR+llm+OR+agent)+fork:false+archived:false+pushed:>' + $now.minus({days: 30}).toFormat('yyyy-MM-dd') + '+stars:>150&sort=stars&order=desc&per_page=8' }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -47,55 +53,89 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 10000
+        }
       },
       "id": "3",
       "name": "Fetch GitHub AI Trending Repos",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        440,
-        420
+        420,
+        320
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Take top 8 Hacker News IDs\nconst ids = $input.first().json.slice(0, 8);\nreturn ids.map(id => ({ json: { id } }));"
+        "url": "https://huggingface.co/api/daily_papers",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "10",
+      "name": "Fetch Hugging Face Daily Papers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Take top 8 Hacker News IDs\nconst ids = ($input.first().json || []).slice(0, 8);\nreturn ids.map(id => ({ json: { id } }));"
       },
       "id": "4",
       "name": "Slice Top 8 HN IDs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
-        200
+        640,
+        140
       ]
     },
     {
       "parameters": {
         "url": "=https://hacker-news.firebaseio.com/v0/item/{{ $json.id }}.json",
-        "options": {}
+        "options": {
+          "timeout": 6000
+        }
       },
       "id": "5",
       "name": "Get Story Details",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        880,
-        200
+        860,
+        140
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Aggregate Hacker News stories and GitHub AI Repositories\nconst hnItems = $(\"Get Story Details\").all().map(item => ({\n  title: item.json.title,\n  url: item.json.url || `https://news.ycombinator.com/item?id=${item.json.id}`,\n  score: item.json.score || 0,\n  source: 'Hacker News'\n}));\n\nconst ghData = $(\"Fetch GitHub AI Trending Repos\").first().json;\nconst ghItems = (ghData.items || []).slice(0, 5).map(repo => ({\n  name: repo.full_name,\n  description: repo.description || 'Open source AI tool',\n  url: repo.html_url,\n  stars: repo.stargazers_count,\n  source: 'GitHub AI Trending'\n}));\n\nreturn [{\n  json: {\n    raw_stories: hnItems,\n    github_candidates: ghItems\n  }\n}];"
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "11",
+      "name": "Wait & Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1080,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs ONCE after Merge receives all 3 branches\nconst hnItems = $(\"Get Story Details\").all()\n  .map(item => item.json)\n  .filter(j => j && j.title && j.type === 'story' && (j.score || 0) >= 40)\n  .map(j => ({\n    title: j.title,\n    url: j.url || `https://news.ycombinator.com/item?id=${j.id}`,\n    score: j.score || 0,\n    source: 'Hacker News'\n  }));\n\nconst ghData = $(\"Fetch GitHub AI Trending Repos\").first().json || {};\nconst ghItems = (ghData.items || [])\n  .filter(repo => !repo.fork && !repo.archived && repo.description)\n  .slice(0, 8)\n  .map(repo => ({\n    name: repo.full_name,\n    description: repo.description,\n    url: repo.html_url,\n    stars: repo.stargazers_count,\n    language: repo.language || 'General',\n    source: 'GitHub Trending'\n  }));\n\nconst hfRaw = $(\"Fetch Hugging Face Daily Papers\").all().map(i => i.json);\nconst hfItems = hfRaw.slice(0, 8).map(item => {\n  const paper = item.paper || {};\n  const pid = paper.id || item.id || '';\n  return {\n    title: item.title || paper.title || '',\n    summary: (item.summary || paper.summary || '').slice(0, 800),\n    url: pid ? `https://huggingface.co/papers/${pid}` : 'https://huggingface.co/papers',\n    source: 'Hugging Face Daily Papers'\n  };\n}).filter(p => p.title);\n\nreturn [{\n  json: {\n    hugging_face_papers: hfItems,\n    hacker_news_stories: hnItems,\n    github_candidates: ghItems\n  }\n}];"
       },
       "id": "6",
       "name": "Aggregate & Format Signals",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
-        300
+        1300,
+        320
       ]
     },
     {
@@ -117,29 +157,34 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"openai/gpt-oss-120b\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a Principal AI & Distributed Systems Architect. STRICT RULES: NO MARKETING FLUFF (forbidden words: revolutionary, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, game-changer). ZERO TERMINAL COMMANDS: Do not include CLI commands, bash snippets, or installation instructions. Return a valid JSON matching this schema: { \\\"ai_news\\\": [ { \\\"headline\\\": \\\"title\\\", \\\"category\\\": \\\"LLM/Multimodal\\\", \\\"what_happened\\\": \\\"2-sentence technical summary\\\", \\\"practical_use_case\\\": \\\"production scenario it solves\\\", \\\"url\\\": \\\"link\\\" } ], \\\"system_design_deep_dive\\\": { \\\"topic\\\": \\\"Concept Name\\\", \\\"fundamental_bottleneck\\\": \\\"Bottleneck it solves\\\", \\\"mechanical_breakdown\\\": [\\\"Step 1\\\", \\\"Step 2\\\", \\\"Step 3\\\"], \\\"architectural_tradeoffs\\\": \\\"tradeoff analysis\\\", \\\"production_case_study\\\": \\\"real company case study with metrics\\\" }, \\\"open_source_ai_repos\\\": [ { \\\"repo_name\\\": \\\"owner/repo\\\", \\\"description\\\": \\\"technical description\\\", \\\"purpose_and_value\\\": \\\"why choose this in production\\\", \\\"url\\\": \\\"link\\\", \\\"language\\\": \\\"Python\\\" } ] } Provide exactly 3 ai_news, 1 system_design_deep_dive, and 3 open_source_ai_repos.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": JSON.stringify($json)\n    }\n  ],\n  \"response_format\": {\"type\": \"json_object\"},\n  \"temperature\": 0.2\n}",
-        "options": {}
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: 'You are a Principal AI & Distributed Systems Architect. STRICT RULES: NO MARKETING FLUFF (forbidden words: revolutionary, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, game-changer). ZERO TERMINAL COMMANDS. Select only Software/AI/Systems stories from input. Return ONLY valid JSON matching: { \"ai_news\": [ { \"headline\": \"title\", \"category\": \"AI/Systems\", \"what_happened\": \"2-sentence summary\", \"practical_use_case\": \"engineering impact\", \"url\": \"exact input url\" } ], \"system_design_deep_dive\": { \"topic\": \"Concept Name\", \"fundamental_bottleneck\": \"Bottleneck it solves\", \"mechanical_breakdown\": [\"Step 1\", \"Step 2\", \"Step 3\"], \"architectural_tradeoffs\": \"tradeoff analysis\", \"production_case_study\": \"real case study\" }, \"open_source_ai_repos\": [ { \"repo_name\": \"owner/repo\", \"description\": \"description\", \"purpose_and_value\": \"why adopt\", \"url\": \"exact input url\", \"language\": \"Python\" } ] } Provide 3 ai_news, 1 system_design_deep_dive, and 3 open_source_ai_repos.' }, { role: 'user', content: JSON.stringify($json) }], response_format: { type: 'json_object' }, temperature: 0.2 }) }}",
+        "options": {
+          "timeout": 30000
+        }
       },
       "id": "7",
       "name": "Groq AI & System Design Curation",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1320,
-        300
-      ]
+        1520,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
-        "jsCode": "const responseRaw = $input.first().json.choices[0].message.content;\nlet data;\ntry {\n  data = JSON.parse(responseRaw);\n} catch (e) {\n  data = {};\n}\n\nconst today = new Date().toLocaleDateString('en-US', {\n  weekday: 'long',\n  year: 'numeric',\n  month: 'short',\n  day: 'numeric'\n});\n\nconst firstHeadline = (data.ai_news && data.ai_news[0]) ? data.ai_news[0].headline : 'Daily AI Briefing';\n\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding: 24px; margin: 0;\">\n  <div style=\"max-width: 520px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);\">\n    <h2 style=\"font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 8px;\">Morning Tech Pulse</h2>\n    <p style=\"font-size: 14px; line-height: 1.5; color: #475569; margin-bottom: 16px;\">\n      Good morning Vivek. Your curated daily technical briefing for <strong>${today}</strong> is attached as a concise 3-page PDF.\n    </p>\n    <div style=\"background-color: #f1f5f9; border-left: 3px solid #0284c7; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #334155; border-radius: 0 4px 4px 0;\">\n      \ud83d\udcc4 <strong>Attached:</strong> <code>Morning_Tech_Pulse.pdf</code><br/>\n      \u2022 <strong>Page 1:</strong> Latest Authentic AI Developments & Model Launches<br/>\n      \u2022 <strong>Page 2:</strong> System Design Deep Dive & Real-World Industry Practice<br/>\n      \u2022 <strong>Page 3:</strong> Standout AI Open-Source Repositories (No CLI Code)\n    </div>\n    <p style=\"font-size: 11px; color: #94a3b8; margin-top: 18px; margin-bottom: 0;\">\n      Autonomous Pipeline \u2022 Ingested via Hugging Face, GitHub AI & Hacker News \u2022 Delivered via Gmail SMTP\n    </p>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject: `Morning Tech Pulse: ${firstHeadline} [${today}]`,\n    htmlContent: emailHtml\n  }\n}];"
+        "jsCode": "const raw = $input.first().json.choices[0].message.content || '{}';\nlet data;\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n  data = {};\n}\n\nconst esc = (s) => String(s || '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;');\n\nconst today = new Date().toLocaleDateString('en-IN', {\n  timeZone: 'Asia/Kolkata',\n  weekday: 'long',\n  year: 'numeric',\n  month: 'short',\n  day: 'numeric'\n});\n\nconst newsList = Array.isArray(data.ai_news) ? data.ai_news : [];\nconst sd = data.system_design_deep_dive || {};\nconst repos = Array.isArray(data.open_source_ai_repos) ? data.open_source_ai_repos : [];\nconst firstHeadline = newsList[0]?.headline || 'Daily AI & Systems Briefing';\n\nconst newsHtml = newsList.map(n => `\n  <div style=\"margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;\">\n    <span style=\"font-size: 11px; font-weight: 700; color: #0284c7; text-transform: uppercase;\">${esc(n.category || 'Engineering')}</span>\n    <h3 style=\"margin: 4px 0 6px 0; font-size: 15px; color: #0f172a;\">\n      <a href=\"${esc(n.url || '#')}\" style=\"color: #0f172a; text-decoration: none;\">${esc(n.headline)}</a>\n    </h3>\n    <p style=\"margin: 0 0 6px 0; font-size: 13px; color: #334155; line-height: 1.5;\">${esc(n.what_happened)}</p>\n    <p style=\"margin: 0; font-size: 12px; color: #475569;\"><strong>Why it matters:</strong> ${esc(n.practical_use_case)}</p>\n  </div>\n`).join('');\n\nconst stepsHtml = (sd.mechanical_breakdown || []).map(s => `<li>${esc(s)}</li>`).join('');\n\nconst reposHtml = repos.map(r => `\n  <div style=\"margin-bottom: 10px;\">\n    <strong><a href=\"${esc(r.url || '#')}\" style=\"color: #0284c7; text-decoration: none;\">${esc(r.repo_name)}</a></strong>\n    <span style=\"font-size: 12px; color: #64748b;\"> (${esc(r.language)})</span><br/>\n    <span style=\"font-size: 13px; color: #334155;\">${esc(r.description)} &mdash; ${esc(r.purpose_and_value)}</span>\n  </div>\n`).join('');\n\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"></head>\n<body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #1e293b; padding: 24px; margin: 0;\">\n  <div style=\"max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px;\">\n    <h2 style=\"font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 4px 0;\">Morning Tech Pulse</h2>\n    <p style=\"font-size: 13px; color: #64748b; margin: 0 0 18px 0;\">${esc(today)} &bull; Curated by n8n + Groq LPU</p>\n    <h3 style=\"font-size: 14px; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px;\">1. Latest AI &amp; Engineering Breakthroughs</h3>\n    ${newsHtml || '<p>No signals parsed today.</p>'}\n    <h3 style=\"font-size: 14px; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 18px;\">2. System Design Deep Dive: ${esc(sd.topic || 'Distributed Systems')}</h3>\n    <p style=\"font-size: 13px; color: #334155; line-height: 1.5;\"><strong>Bottleneck:</strong> ${esc(sd.fundamental_bottleneck)}</p>\n    <ul style=\"font-size: 13px; color: #334155; padding-left: 18px;\">${stepsHtml}</ul>\n    <p style=\"font-size: 13px; color: #334155; line-height: 1.5;\"><strong>Trade-offs:</strong> ${esc(sd.architectural_tradeoffs)}<br/><strong>Production:</strong> ${esc(sd.production_case_study)}</p>\n    <h3 style=\"font-size: 14px; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 18px;\">3. Standout Open-Source Repos</h3>\n    ${reposHtml}\n    <p style=\"font-size: 11px; color: #94a3b8; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 10px;\">\n      Autonomous Pipeline &bull; Hugging Face, GitHub &amp; Hacker News &bull; Gmail SMTP\n    </p>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{\n  json: {\n    subject: `Morning Tech Pulse: ${firstHeadline} [${today}]`,\n    htmlContent: emailHtml\n  }\n}];"
       },
       "id": "8",
-      "name": "Build Minimalist Notification Body",
+      "name": "Build Executive HTML Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1540,
-        300
+        1740,
+        320
       ]
     },
     {
@@ -155,8 +200,8 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1760,
-        300
+        1960,
+        320
       ],
       "credentials": {
         "smtp": {
@@ -167,7 +212,7 @@
     }
   ],
   "connections": {
-    "Daily Schedule (07:30 AM)": {
+    "Daily Schedule (07:47 AM IST)": {
       "main": [
         [
           {
@@ -177,6 +222,11 @@
           },
           {
             "node": "Fetch GitHub AI Trending Repos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Hugging Face Daily Papers",
             "type": "main",
             "index": 0
           }
@@ -209,6 +259,39 @@
       "main": [
         [
           {
+            "node": "Wait & Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch GitHub AI Trending Repos": {
+      "main": [
+        [
+          {
+            "node": "Wait & Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Hugging Face Daily Papers": {
+      "main": [
+        [
+          {
+            "node": "Wait & Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Wait & Merge All Sources": {
+      "main": [
+        [
+          {
             "node": "Aggregate & Format Signals",
             "type": "main",
             "index": 0
@@ -227,29 +310,18 @@
         ]
       ]
     },
-    "Fetch GitHub AI Trending Repos": {
-      "main": [
-        [
-          {
-            "node": "Aggregate & Format Signals",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Groq AI & System Design Curation": {
       "main": [
         [
           {
-            "node": "Build Minimalist Notification Body",
+            "node": "Build Executive HTML Digest",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Minimalist Notification Body": {
+    "Build Executive HTML Digest": {
       "main": [
         [
           {

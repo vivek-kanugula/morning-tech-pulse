@@ -20,50 +20,50 @@ Staying updated as a developer is exhausting. Most tech newsletters are either 2
 
 ```mermaid
 flowchart LR
-    Cron[GitHub Actions Cron / 07:30 AM IST] --> Ingest[Multi-Source Ingestion Engine:\nHugging Face + GitHub + Hacker News]
-    Ingest --> Groq[Groq LPU Synthesis:\nPlain-English Technical Filter]
-    Groq --> Engine[ReportLab PDF Engine:\nStrict 3-Page Executive PDF]
+    Cron[External Cron Trigger / 07:47 AM IST] --> Ingest[Concurrent Ingestion Engine:\nHugging Face + GitHub + Hacker News]
+    Ingest --> Groq[Groq LPU Synthesis:\nMulti-Model Failover + Zero-Slop Filter]
+    Groq --> Engine[ReportLab PDF Engine:\nAdaptive 3-Page Executive PDF]
     Engine --> Dispatch[Gmail SMTP SSL Dispatcher:\nMinimalist Notification + PDF Attachment]
-    Dispatch --> Inbox[📥 Your Inbox:\nFresh 3-Page PDF at 07:30 AM Daily]
+    Dispatch --> Inbox[📥 Your Inbox:\nFresh 3-Page PDF at 07:47 AM IST Daily]
 ```
 
 ---
 
-## 🧩 Visual n8n Workflow (9-Node Pipeline)
+## 🧩 Visual n8n Workflow (11-Node Pipeline)
 
-The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), a complete export of the visual drag-and-drop workflow. You can import this single JSON file directly into any **n8n** instance (Desktop, Docker, or Cloud):
+The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), a complete export of the visual drag-and-drop workflow (explicitly pinned to `Asia/Kolkata` timezone with a 3-way Merge barrier and inline HTML digest). You can import this single JSON file directly into any **n8n** instance (Desktop, Docker, or Cloud):
 
 ![n8n Visual Workflow Canvas](assets/n8n_workflow_canvas.png)
 
 ```mermaid
 flowchart TD
-    N1[1. Schedule Trigger\n07:30 AM Daily] --> N2[2. Fetch Hacker News Top IDs]
+    N1[1. Schedule Trigger\n07:47 AM IST] --> N2[2. Fetch Hacker News Top IDs]
     N1 --> N3[3. Fetch GitHub Trending Repos]
-    N2 --> N4[4. Slice Top 8 Stories\nJavaScript Code Node]
-    N4 --> N5[5. Get Story Details\nHTTP Request]
-    N5 --> N6[6. Signal Aggregator\nMerges HN & GitHub Streams]
-    N3 --> N6
-    N6 --> N7[7. Groq AI Synthesis\nZero-Fluff Technical Filter]
-    N7 --> N8[8. Email Notification Builder\nClean HTML Generator]
-    N8 --> N9[9. Gmail SMTP Node\nDispatches over SSL Port 465]
+    N1 --> N10[4. Fetch HF Daily Papers]
+    N2 --> N4[5. Slice Top 8 Stories\nJavaScript Code Node]
+    N4 --> N5[6. Get Story Details\nHTTP Request]
+    N5 --> M[7. Wait & Merge All Sources\n3-Way Merge Node]
+    N3 --> M
+    N10 --> M
+    M --> N6[8. Signal Aggregator\nMerges HN, GitHub & HF Streams]
+    N6 --> N7[9. Groq AI Synthesis\nZero-Slop Technical Filter]
+    N7 --> N8[10. Build Executive HTML Digest\nHTML Generator]
+    N8 --> N9[11. Gmail SMTP Node\nDispatches over SSL Port 465]
 ```
 
-### Breakdown of the 9 Nodes:
-1. **Schedule Trigger:** Fires automatically every day at 07:30 AM IST (02:00 UTC).
-2. **Fetch Hacker News Top Stories:** Queries Y Combinator's live Firebase API for breaking engineering discussions and post-mortems.
-3. **Fetch Trending GitHub Repos:** Queries the GitHub REST API for actively growing open-source projects across Full Stack, DevOps, and Tools.
-4. **Slice Top Stories:** A lightweight JavaScript Code node that batches story IDs.
-5. **Get Story Details:** Retrieves story titles, URLs, and community score metrics.
-6. **Signal Aggregator:** Combines disparate JSON streams into a single unified context for the LLM.
-7. **Groq AI Synthesis:** Calls Groq's ultra-fast LPU inference to extract core breakthroughs, craft the daily System Design masterclass, and summarize developer repositories in plain English.
-8. **Email Notification Builder:** Generates a clean, uncluttered email notification body with zero spoiler walls of text.
-9. **Gmail SMTP Node:** Authenticates via a 16-character Google App Password and dispatches the email securely over SSL (`smtp.gmail.com:465`).
+### Breakdown of the Pipeline:
+1. **Schedule / Cloud Trigger:** Fires daily at **07:47 AM IST (02:17 UTC)** via external `workflow_dispatch` / `repository_dispatch` (native GitHub Actions `schedule` is disabled to eliminate 3–22 hour queue lag, backed by a same-day IST idempotency guard in `delivered_history.json`).
+2. **Concurrent Signal Ingestion:** Queries Hugging Face Daily Papers (full 1,000-char abstract + real author/org attribution), active non-fork GitHub repositories (with anti-spam quality filtering), and Hacker News top engineering stories in parallel.
+3. **Deduplication & Anti-Repetition Engine:** Tracks canonical paper/article URLs, normalized titles, and fuzzy token overlap in `delivered_history.json` so topics, papers, and repos never repeat.
+4. **Resilient Groq AI Synthesis:** Calls `openai/gpt-oss-120b` with exponential retries, JSON-mode fallback, and failover to `qwen/qwen3.8-27b` / `openai/gpt-oss-20b`, grounding links and star counts against fetched API truth.
+5. **Adaptive ReportLab PDF Engine:** Escapes XML entities safely and enforces a strict 3-page layout with clickable source links on both Page 1 and Page 3.
+6. **Gmail SMTP Node:** Authenticates via a 16-character Google App Password and dispatches securely over SSL (`smtp.gmail.com:465`) with retry protection.
 
 ---
 
 ## 📄 What Arrives in Your Inbox: 3-Page Sample Breakdown
 
-Every morning, you receive an email with **`Morning_Tech_Pulse.pdf`** attached. Each page is filled from top to bottom (~95% vertical utilization) with book-grade justified alignment:
+Every morning, you receive an email with **`Morning_Tech_Pulse.pdf`** attached, strictly formatted to 3 balanced pages with book-grade justified alignment and clickable source links:
 
 ```
 ┌───────────────────────────────────────────────────────────────┐

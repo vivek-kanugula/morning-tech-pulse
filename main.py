@@ -1,20 +1,30 @@
 import os
 import re
 import json
+import html
+import time
 import random
+import argparse
 import datetime
 import smtplib
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
+from email.utils import formatdate
+from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
+from xml.sax.saxutils import escape as xml_escape, quoteattr as xml_quoteattr
+
 import requests
-from groq import Groq
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+from groq import Groq, BadRequestError
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, HRFlowable, PageBreak
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT, TA_RIGHT, TA_CENTER
+from reportlab.lib.enums import TA_JUSTIFY, TA_RIGHT
 from reportlab.lib import colors
 from dotenv import load_dotenv
 
@@ -24,31 +34,106 @@ load_dotenv()
 # History persistence file path
 HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "delivered_history.json")
 
+# Verified active Groq models in priority order
+GROQ_MODELS = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+]
 
-def load_history():
-    """Load persistent delivery history to strictly prevent repeated topics, repos, and breakthroughs."""
-    if os.path.exists(HISTORY_FILE):
+NOISE_REPO_KEYWORDS = {
+    "v2ray", "clash", "openproxylist", "proxy", "proxies", "airport-access",
+    "shadowsocks", "trojan", "wechatplugin", "manga-downloader", "faceswap",
+    "keygen", "crack", "subconverter", "free-node", "xray-core", "waifu",
+}
+
+NOISE_HN_KEYWORDS = {
+    "pancreatic cancer", "cancer drug", "standardize parts", "toyota, nissan",
+    "box office", "football", "nba ", "nfl ", "baseball", "senate ",
+    "election ", "forgotten videos", "recipe ",
+}
+
+STOPWORDS = {
+    "the", "a", "an", "for", "with", "and", "or", "in", "on", "of", "to",
+    "from", "by", "via", "is", "are", "using", "new", "can", "how", "that",
+    "this", "into", "over", "under", "more", "than", "their", "its", "as",
+}
+
+MAX_HISTORY_ITEMS = 500
+
+
+def get_local_now() -> datetime.datetime:
+    """Return timezone-aware local datetime (defaults to IST +05:30)."""
+    offset_hours = float(os.getenv("TIMEZONE_OFFSET_HOURS", "5.5"))
+    tz = datetime.timezone(datetime.timedelta(hours=offset_hours))
+    return datetime.datetime.now(tz)
+
+
+def load_history(history_path: str = HISTORY_FILE) -> dict:
+    """Load persistent delivery history to prevent duplicate runs, topics, repos, and breakthroughs."""
+    default = {
+        "last_delivered_date": "",
+        "delivered_topics": [],
+        "delivered_repos": [],
+        "delivered_breakthroughs": [],
+        "delivered_urls": [],
+    }
+    if os.path.exists(history_path):
         try:
-            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            with open(history_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                return {
-                    "delivered_topics": data.get("delivered_topics", []),
-                    "delivered_repos": data.get("delivered_repos", []),
-                    "delivered_breakthroughs": data.get("delivered_breakthroughs", [])
-                }
+            return {
+                "last_delivered_date": data.get("last_delivered_date", ""),
+                "delivered_topics": list(data.get("delivered_topics", [])),
+                "delivered_repos": list(data.get("delivered_repos", [])),
+                "delivered_breakthroughs": list(data.get("delivered_breakthroughs", [])),
+                "delivered_urls": list(data.get("delivered_urls", [])),
+            }
         except Exception as e:
             print(f"⚠️ Warning loading delivery history: {e}")
-    return {"delivered_topics": [], "delivered_repos": [], "delivered_breakthroughs": []}
+    return default
 
 
-def save_history(history):
-    """Persist updated delivery history back to disk."""
+def _dedupe_preserve_order(items: list[str], limit: int | None = None) -> list[str]:
+    seen = set()
+    result = []
+    for item in items:
+        if not item:
+            continue
+        key = item.strip().lower()
+        if key not in seen:
+            seen.add(key)
+            result.append(item.strip())
+    if limit is not None and len(result) > limit:
+        return result[-limit:]
+    return result
+
+
+def save_history(history: dict, history_path: str = HISTORY_FILE) -> None:
+    """Persist deduplicated delivery history atomically back to disk."""
+    payload = {
+        "last_delivered_date": history.get("last_delivered_date", ""),
+        "delivered_topics": _dedupe_preserve_order(history.get("delivered_topics", [])),
+        "delivered_repos": _dedupe_preserve_order(history.get("delivered_repos", []), limit=MAX_HISTORY_ITEMS),
+        "delivered_breakthroughs": _dedupe_preserve_order(history.get("delivered_breakthroughs", []), limit=MAX_HISTORY_ITEMS),
+        "delivered_urls": _dedupe_preserve_order(history.get("delivered_urls", []), limit=MAX_HISTORY_ITEMS),
+    }
+    tmp_path = f"{history_path}.tmp"
     try:
-        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-            json.dump(history, f, indent=2)
-        print(f"💾 Persisted delivery history ({len(history.get('delivered_repos', []))} repos, {len(history.get('delivered_topics', []))} topics).")
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2)
+        os.replace(tmp_path, history_path)
+        print(
+            f"💾 Persisted delivery history (date={payload['last_delivered_date']}, "
+            f"{len(payload['delivered_repos'])} repos, {len(payload['delivered_topics'])} topics)."
+        )
     except Exception as e:
         print(f"⚠️ Warning saving delivery history: {e}")
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
 
 
 # =========================================================================
@@ -451,7 +536,7 @@ SYSTEM_DESIGN_CURRICULUM = [
 
 
 def sanitize_text(text: str) -> str:
-    """Normalize Unicode characters to ASCII safe equivalents to prevent ReportLab missing glyphs (black boxes)."""
+    """Normalize Unicode characters to Type-1 PDF safe ASCII equivalents to prevent missing-glyph boxes."""
     if not text:
         return ""
     replacements = {
@@ -476,468 +561,997 @@ def sanitize_text(text: str) -> str:
         '\u25aa': '*',   # black small square
         '\u25fe': '*',   # black medium small square
         '\uf0a7': '*',
+        '\u00d7': 'x',   # multiplication sign
+        '\u2192': '->',  # right arrow
+        '\u2248': '~',   # approximately equal
+        '\u2264': '<=',  # less than or equal
+        '\u2265': '>=',  # greater than or equal
+        '\u0398': 'Theta',
         '■': '-',
     }
     for k, v in replacements.items():
         text = text.replace(k, v)
-    return text
+    # Strip any remaining non-Latin-1 glyphs (emojis/rare symbols) that break Helvetica Type-1
+    return text.encode("latin-1", errors="ignore").decode("latin-1")
 
 
-def fetch_raw_signals(history):
-    """
-    Ingest raw signals across multiple authoritative tech and open-source sources:
-    1. Hugging Face Daily Papers (authentic AI/ML breakthroughs & model announcements)
-    2. GitHub Search API (Authenticated query across multiple diverse categories, filtering out any previously delivered repos)
-    3. Hacker News Firebase API (top engineering discussions & post-mortems)
-    """
-    print("📡 [1/4] Ingesting signals from Hugging Face, GitHub & Hacker News...")
-    
-    delivered_repos_set = set(r.lower() for r in history.get("delivered_repos", []))
-    delivered_breakthroughs_set = set(b.lower() for b in history.get("delivered_breakthroughs", []))
+def safe_pdf_text(text: str) -> str:
+    """Sanitize and XML-escape text for safe rendering inside ReportLab Paragraphs."""
+    return xml_escape(sanitize_text(str(text or "")))
 
-    # 1. Hugging Face Daily Papers
-    hf_papers = []
+
+def safe_pdf_href(url: str) -> str:
+    """Return XML-quoted safe href attribute for ReportLab anchor tags."""
+    clean = sanitize_text(str(url or "https://github.com")).strip()
+    if not clean.startswith(("http://", "https://")):
+        clean = "https://github.com"
+    return xml_quoteattr(clean)
+
+
+def normalize_for_dedup(text: str) -> str:
+    """Normalize text for reliable duplicate comparison across Unicode variants and punctuation."""
+    ascii_text = sanitize_text(str(text or "")).lower()
+    ascii_text = re.sub(r"[^a-z0-9\s]+", " ", ascii_text)
+    return re.sub(r"\s+", " ", ascii_text).strip()
+
+
+def extract_canonical_id(url: str) -> str:
+    """Normalize URL and extract stable paper IDs (Hugging Face / arXiv) when present."""
+    if not url:
+        return ""
+    raw = str(url).strip()
+    hf_match = re.search(r"huggingface\.co/papers/([0-9]+\.[0-9]+)", raw, re.IGNORECASE)
+    if hf_match:
+        return f"paper:{hf_match.group(1)}"
+    arxiv_match = re.search(r"arxiv\.org/(?:abs|pdf)/([0-9]+\.[0-9]+)", raw, re.IGNORECASE)
+    if arxiv_match:
+        return f"paper:{arxiv_match.group(1)}"
     try:
-        hf_resp = requests.get("https://huggingface.co/api/daily_papers", timeout=10)
-        if hf_resp.status_code == 200:
-            for item in hf_resp.json()[:12]:
-                paper_obj = item.get("paper", {})
-                title = item.get("title") or paper_obj.get("title")
-                summary = item.get("summary") or paper_obj.get("summary", "")
-                paper_id = paper_obj.get("id") or item.get("id", "")
-                if title and title.strip().lower() not in delivered_breakthroughs_set:
-                    hf_papers.append({
-                        "title": title.strip(),
-                        "summary": summary.strip()[:350],
-                        "url": f"https://huggingface.co/papers/{paper_id}" if paper_id else "https://huggingface.co/papers"
-                    })
-    except Exception as e:
-        print(f"⚠️ Warning: Hugging Face fetch failed: {e}")
+        parsed = urlparse(raw)
+        filtered_qs = [(k, v) for k, v in parse_qsl(parsed.query) if not k.lower().startswith("utm_")]
+        clean_path = parsed.path.rstrip("/")
+        return urlunparse((parsed.scheme.lower(), parsed.netloc.lower(), clean_path, "", urlencode(filtered_qs), ""))
+    except Exception:
+        return raw.lower().rstrip("/")
 
-    # 2. GitHub Repositories Across Broad Categories (Strict anti-repetition filter)
-    github_repos = []
-    seen_names = set()
+
+def tokenize_meaningful(text: str) -> set[str]:
+    """Extract normalized stem-like content tokens for fuzzy duplicate detection."""
+    norm = normalize_for_dedup(text)
+    tokens = set()
+    for word in norm.split():
+        if word in STOPWORDS or len(word) < 2:
+            continue
+        # Light stemming for plurals / -ing / -ed to catch paraphrased duplicates
+        if len(word) > 5 and word.endswith("ing"):
+            word = word[:-3]
+        elif len(word) > 4 and word.endswith("ed"):
+            word = word[:-2]
+        elif len(word) > 4 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        tokens.add(word[:6] if len(word) > 6 else word)
+    return tokens
+
+
+def is_duplicate_breakthrough(title: str, url: str, history: dict) -> bool:
+    """Detect duplicate papers/stories via canonical ID/URL, exact title, or token similarity."""
+    canon = extract_canonical_id(url)
+    delivered_urls = {extract_canonical_id(u) for u in history.get("delivered_urls", []) if u}
+    if canon and canon in delivered_urls:
+        return True
+
+    norm_title = normalize_for_dedup(title)
+    if not norm_title:
+        return True
+
+    delivered_titles = history.get("delivered_breakthroughs", [])
+    delivered_norm_set = {normalize_for_dedup(b) for b in delivered_titles}
+    if norm_title in delivered_norm_set:
+        return True
+
+    cand_tokens = tokenize_meaningful(title)
+    if len(cand_tokens) >= 3:
+        for prev_title in delivered_titles[-150:]:
+            prev_tokens = tokenize_meaningful(prev_title)
+            if len(prev_tokens) < 3:
+                continue
+            overlap = len(cand_tokens & prev_tokens)
+            union = len(cand_tokens | prev_tokens)
+            jaccard = overlap / union if union else 0.0
+            containment = overlap / min(len(cand_tokens), len(prev_tokens))
+            if jaccard >= 0.55 or (overlap >= 4 and containment >= 0.72):
+                return True
+    return False
+
+
+def build_http_session() -> requests.Session:
+    """Create pooled requests session with automatic retries on transient errors."""
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        backoff_factor=0.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=16, pool_maxsize=16)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+def is_quality_repo(repo: dict) -> bool:
+    """Filter out forks, archived repos, proxy/spam lists, and illegible descriptions."""
+    if repo.get("fork") or repo.get("archived") or repo.get("disabled"):
+        return False
+    name = (repo.get("full_name") or "").lower()
+    desc = (repo.get("description") or "").strip()
+    if len(desc) < 12:
+        return False
+
+    combined = f"{name} {desc.lower()}"
+    if any(kw in combined for kw in NOISE_REPO_KEYWORDS):
+        return False
+
+    ascii_chars = sum(1 for ch in desc if ord(ch) < 128)
+    if ascii_chars / len(desc) < 0.75:
+        return False
+    return True
+
+
+def is_tech_hn_story(title: str, score: int) -> bool:
+    """Keep high-signal engineering/CS stories and filter out unrelated general news."""
+    if not title or score < 40:
+        return False
+    lower = title.lower()
+    return not any(kw in lower for kw in NOISE_HN_KEYWORDS)
+
+
+def _format_hf_attribution(item: dict, paper_obj: dict) -> str:
+    """Extract real organization or lead authors from Hugging Face paper metadata."""
+    org = (item.get("organization") or {}).get("name") or (paper_obj.get("organization") or {}).get("name")
+    if org:
+        return str(org).strip()
+    authors = [a.get("name", "").strip() for a in paper_obj.get("authors", []) if a.get("name")]
+    if authors:
+        if len(authors) == 1:
+            return authors[0]
+        return f"{authors[0]}, {authors[1]} et al."
+    return "Hugging Face Daily Papers"
+
+
+def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None):
+    """
+    Concurrently ingest fresh, high-signal technical items from:
+    1. Hugging Face Daily Papers (full abstract up to 1000 chars + real author/org attribution)
+    2. GitHub Search API (active, non-fork, quality-filtered repos across varied topics/pages)
+    3. Hacker News Top Stories (parallel item fetches with engineering relevance filter)
+    """
+    print("📡 [1/4] Concurrently ingesting signals from Hugging Face, GitHub & Hacker News...")
+    local_now = local_now or get_local_now()
+    today_date = local_now.date()
+    session = build_http_session()
+
+    delivered_repos_set = {r.lower() for r in history.get("delivered_repos", [])}
     gh_token = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
-    gh_headers = {"User-Agent": "MorningTechPulseAgent/4.0"}
+    gh_headers = {"User-Agent": "MorningTechPulseAgent/5.0"}
     if gh_token:
         gh_headers["Authorization"] = f"token {gh_token}"
 
-    # Diverse search queries spanning modern tools, legendary utilities, systems, and languages
+    pushed_cutoff = (today_date - datetime.timedelta(days=120)).isoformat()
+    created_cutoff = (today_date - datetime.timedelta(days=60)).isoformat()
+
     search_queries = [
-        "topic:developer-tools+stars:1000..60000&sort=stars&order=desc",
-        "topic:cli+stars:1500..50000&sort=stars&order=desc",
-        "topic:database+stars:1000..60000&sort=stars&order=desc",
-        "language:rust+stars:2000..60000&sort=stars&order=desc",
-        "language:go+stars:2000..60000&sort=stars&order=desc",
-        "language:typescript+stars:2000..60000&sort=stars&order=desc",
-        "language:python+stars:2000..60000&sort=stars&order=desc",
-        f"created:>{(datetime.date.today() - datetime.timedelta(days=60)).isoformat()}+stars:>80&sort=stars&order=desc"
+        f"topic:ai-agents+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:300..50000&sort=stars&order=desc",
+        f"topic:llm+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:500..60000&sort=stars&order=desc",
+        f"topic:distributed-systems+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:300..50000&sort=stars&order=desc",
+        f"topic:developer-tools+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:800..60000&sort=stars&order=desc",
+        f"topic:cli+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:1000..50000&sort=stars&order=desc",
+        f"topic:database+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:800..60000&sort=stars&order=desc",
+        f"language:rust+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:1500..60000&sort=stars&order=desc",
+        f"language:go+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:1500..60000&sort=stars&order=desc",
+        f"language:typescript+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:1500..60000&sort=stars&order=desc",
+        f"language:python+fork:false+archived:false+pushed:>{pushed_cutoff}+stars:1500..60000&sort=stars&order=desc",
+        f"created:>{created_cutoff}+fork:false+archived:false+stars:>100&sort=stars&order=desc",
     ]
-    # Pick a random subset of 3-4 query angles each day for variety
     selected_queries = random.sample(search_queries, min(4, len(search_queries)))
 
-    for q in selected_queries:
+    def fetch_hf():
+        papers = []
         try:
-            gh_url = f"https://api.github.com/search/repositories?q={q}&per_page=12"
-            gh_resp = requests.get(gh_url, headers=gh_headers, timeout=10)
-            if gh_resp.status_code == 200:
-                for repo in gh_resp.json().get("items", []):
-                    name = repo["full_name"]
-                    name_lower = name.lower()
-                    if name_lower not in delivered_repos_set and name_lower not in seen_names:
-                        seen_names.add(name_lower)
-                        github_repos.append({
-                            "name": name,
-                            "description": repo.get("description") or "Open source developer tool",
-                            "stars": f"{repo.get('stargazers_count', 0):,} Stars",
-                            "url": repo["html_url"],
-                            "language": repo.get("language") or "General"
+            resp = session.get("https://huggingface.co/api/daily_papers", timeout=10)
+            if resp.status_code == 200:
+                for item in resp.json()[:15]:
+                    paper_obj = item.get("paper", {})
+                    title = (item.get("title") or paper_obj.get("title") or "").strip()
+                    summary = (item.get("summary") or paper_obj.get("summary") or "").strip()
+                    paper_id = paper_obj.get("id") or item.get("id") or ""
+                    url = f"https://huggingface.co/papers/{paper_id}" if paper_id else "https://huggingface.co/papers"
+                    if title and not is_duplicate_breakthrough(title, url, history):
+                        papers.append({
+                            "title": title,
+                            "summary": summary[:1000],
+                            "source_org": _format_hf_attribution(item, paper_obj),
+                            "url": url,
+                            "github_repo": paper_obj.get("githubRepo") or "",
+                            "upvotes": paper_obj.get("upvotes", 0),
                         })
+        except Exception as e:
+            print(f"⚠️ Warning: Hugging Face fetch failed: {e}")
+        return papers
+
+    def fetch_gh_query(q: str, page: int = 1):
+        items = []
+        try:
+            gh_url = f"https://api.github.com/search/repositories?q={q}&per_page=15&page={page}"
+            resp = session.get(gh_url, headers=gh_headers, timeout=10)
+            if resp.status_code == 200:
+                items = resp.json().get("items", [])
         except Exception as e:
             print(f"⚠️ Warning: GitHub query failed for '{q}': {e}")
+        return items
 
-    # Fallback to general high-star active repos if needed
-    if len(github_repos) < 5:
+    def fetch_hn():
+        stories = []
         try:
-            gh_url_fb = "https://api.github.com/search/repositories?q=stars:500..100000&sort=updated&order=desc&per_page=20"
-            gh_resp_fb = requests.get(gh_url_fb, headers=gh_headers, timeout=10)
-            if gh_resp_fb.status_code == 200:
-                for repo in gh_resp_fb.json().get("items", []):
-                    name = repo["full_name"]
-                    name_lower = name.lower()
-                    if name_lower not in delivered_repos_set and name_lower not in seen_names:
-                        seen_names.add(name_lower)
-                        github_repos.append({
-                            "name": name,
-                            "description": repo.get("description") or "Open source developer tool",
-                            "stars": f"{repo.get('stargazers_count', 0):,} Stars",
-                            "url": repo["html_url"],
-                            "language": repo.get("language") or "General"
-                        })
+            top_ids = session.get("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=10).json()[:25]
+            with ThreadPoolExecutor(max_workers=8) as hn_pool:
+                futures = {
+                    hn_pool.submit(
+                        session.get,
+                        f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json",
+                        timeout=5,
+                    ): item_id
+                    for item_id in top_ids
+                }
+                for fut in as_completed(futures):
+                    item_id = futures[fut]
+                    try:
+                        item_data = fut.result().json()
+                        if not item_data or item_data.get("type") != "story":
+                            continue
+                        title = (item_data.get("title") or "").strip()
+                        score = item_data.get("score", 0)
+                        url = item_data.get("url") or f"https://news.ycombinator.com/item?id={item_id}"
+                        if is_tech_hn_story(title, score) and not is_duplicate_breakthrough(title, url, history):
+                            stories.append({
+                                "title": title,
+                                "url": url,
+                                "score": score,
+                                "source_org": "Hacker News Engineering",
+                            })
+                    except Exception:
+                        continue
+            stories.sort(key=lambda x: x.get("score", 0), reverse=True)
         except Exception as e:
-            print(f"⚠️ Warning: Secondary GitHub fallback failed: {e}")
+            print(f"⚠️ Warning: Hacker News fetch failed: {e}")
+        return stories
 
-    # 3. Hacker News Top Stories
-    hn_stories = []
-    try:
-        hn_top_ids = requests.get("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=10).json()[:12]
-        for item_id in hn_top_ids:
-            try:
-                item_data = requests.get(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json", timeout=5).json()
-                if item_data and "title" in item_data and item_data.get("type") == "story":
-                    title = item_data["title"]
-                    if title.strip().lower() not in delivered_breakthroughs_set:
-                        hn_stories.append({
-                            "title": title,
-                            "url": item_data.get("url", f"https://news.ycombinator.com/item?id={item_id}"),
-                            "score": item_data.get("score", 0)
-                        })
-            except Exception:
-                continue
-    except Exception as e:
-        print(f"⚠️ Warning: Hacker News fetch failed: {e}")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        hf_future = pool.submit(fetch_hf)
+        hn_future = pool.submit(fetch_hn)
+        gh_futures = [pool.submit(fetch_gh_query, q, random.choice([1, 1, 2])) for q in selected_queries]
 
-    print(f"✅ Ingested: {len(hf_papers)} fresh HF papers, {len(github_repos)} un-delivered GitHub repos, {len(hn_stories)} fresh HN stories.")
+        hf_papers = hf_future.result()
+        hn_stories = hn_future.result()
+        raw_repo_batches = [f.result() for f in gh_futures]
+
+    github_repos = []
+    seen_names = set()
+    for batch in raw_repo_batches:
+        for repo in batch:
+            name = repo.get("full_name", "")
+            name_lower = name.lower()
+            if (
+                name
+                and name_lower not in delivered_repos_set
+                and name_lower not in seen_names
+                and is_quality_repo(repo)
+            ):
+                seen_names.add(name_lower)
+                github_repos.append({
+                    "name": name,
+                    "description": repo.get("description") or "Open-source developer tool",
+                    "stars": f"{repo.get('stargazers_count', 0):,} Stars",
+                    "url": repo["html_url"],
+                    "language": repo.get("language") or "General",
+                })
+
+    # Clean, star-sorted fallback across pages 2-4 if primary queries exhausted
+    if len(github_repos) < 8:
+        fb_page = random.choice([2, 3, 4])
+        fb_query = f"stars:1000..40000+pushed:>{pushed_cutoff}+fork:false+archived:false&sort=stars&order=desc"
+        for repo in fetch_gh_query(fb_query, page=fb_page):
+            name = repo.get("full_name", "")
+            name_lower = name.lower()
+            if (
+                name
+                and name_lower not in delivered_repos_set
+                and name_lower not in seen_names
+                and is_quality_repo(repo)
+            ):
+                seen_names.add(name_lower)
+                github_repos.append({
+                    "name": name,
+                    "description": repo.get("description") or "Open-source developer tool",
+                    "stars": f"{repo.get('stargazers_count', 0):,} Stars",
+                    "url": repo["html_url"],
+                    "language": repo.get("language") or "General",
+                })
+
+    print(
+        f"✅ Ingested: {len(hf_papers)} fresh HF papers, "
+        f"{len(github_repos)} quality GitHub repos, {len(hn_stories)} fresh tech HN stories."
+    )
     return hf_papers, github_repos, hn_stories
 
 
-def select_system_design_topic(history):
+def select_system_design_topic(history: dict) -> dict:
     """
-    Randomly select an undelivered topic from the entire System Design curriculum (HLD + LLD).
-    Ensures zero repeats across runs.
+    Randomly select an undelivered topic from the System Design curriculum (HLD + LLD).
+    Ensures zero repeats across runs until all topics in the curriculum are exhausted.
     """
-    delivered_topics = set(t.lower() for t in history.get("delivered_topics", []))
+    delivered_topics = {t.lower() for t in history.get("delivered_topics", [])}
     available_topics = [t for t in SYSTEM_DESIGN_CURRICULUM if t["topic"].lower() not in delivered_topics]
-    
+
     if not available_topics:
-        print("🔄 All 64+ topics have been delivered! Refreshing available cycle.")
+        print("🔄 All topics in the curriculum have been delivered! Refreshing available cycle.")
         history["delivered_topics"] = []
         available_topics = SYSTEM_DESIGN_CURRICULUM
 
     selected_topic = random.choice(available_topics)
-    print(f"🎯 Randomly Selected System Design Topic: [{selected_topic['category']}] -> {selected_topic['topic']}")
+    print(f"🎯 Selected System Design Topic: [{selected_topic['category']}] -> {selected_topic['topic']}")
     return selected_topic
 
 
-def curate_with_groq(hf_papers, github_repos, hn_stories, today_topic):
+def extract_json_from_llm(raw_text: str) -> dict:
+    """Parse JSON safely, stripping reasoning tags (<think>...</think>) or markdown fences."""
+    if not raw_text:
+        raise ValueError("Empty response text from LLM")
+    cleaned = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
+    if fence_match:
+        cleaned = fence_match.group(1)
+    else:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            cleaned = cleaned[start : end + 1]
+    return json.loads(cleaned)
+
+
+def _match_source_signal(item: dict, candidates: list[dict]) -> dict | None:
+    """Find best matching input candidate by URL or token overlap."""
+    item_canon = extract_canonical_id(item.get("url", ""))
+    if item_canon:
+        for cand in candidates:
+            if extract_canonical_id(cand.get("url", "")) == item_canon:
+                return cand
+    item_tokens = tokenize_meaningful(item.get("headline", ""))
+    best_cand = None
+    best_score = 0.0
+    for cand in candidates:
+        cand_tokens = tokenize_meaningful(cand.get("title", ""))
+        if not item_tokens or not cand_tokens:
+            continue
+        score = len(item_tokens & cand_tokens) / len(item_tokens | cand_tokens)
+        if score > best_score:
+            best_score = score
+            best_cand = cand
+    return best_cand if best_score >= 0.2 else None
+
+
+def _trim_at_sentence(text: str, max_len: int = 650) -> str:
+    """Trim text cleanly at the last complete sentence boundary within max_len."""
+    clean = " ".join(str(text or "").split())
+    if len(clean) <= max_len:
+        return clean
+    clipped = clean[:max_len]
+    last_punct = max(clipped.rfind(". "), clipped.rfind("! "), clipped.rfind("? "))
+    if last_punct > max_len * 0.45:
+        return clipped[: last_punct + 1]
+    return clipped.rsplit(" ", 1)[0].rstrip(",;:") + "."
+
+
+def validate_llm_schema(parsed: dict) -> None:
+    """Raise ValueError if LLM returned partial/incomplete JSON missing Page 1, 2, or 3 sections."""
+    if not isinstance(parsed, dict):
+        raise ValueError("LLM response is not a JSON object")
+
+    breakthroughs = parsed.get("breakthroughs")
+    if not isinstance(breakthroughs, list) or len(breakthroughs) < 3:
+        raise ValueError("LLM response missing complete breakthroughs list")
+    valid_bt = sum(
+        1 for b in breakthroughs
+        if isinstance(b, dict) and str(b.get("headline", "")).strip() and len(str(b.get("content", "")).strip()) >= 40
+    )
+    if valid_bt < 3:
+        raise ValueError(f"LLM returned only {valid_bt} substantive breakthroughs")
+
+    sd = parsed.get("system_design")
+    if not isinstance(sd, dict):
+        raise ValueError("LLM response missing system_design object")
+    required_sd_keys = (
+        "fundamental_problem",
+        "intuitive_mental_model",
+        "architecture_flow",
+        "engineering_tradeoffs",
+        "production_case_study",
+        "interview_takeaway",
+    )
+    for key in required_sd_keys:
+        val = sd.get(key)
+        if not isinstance(val, str) or len(val.strip()) < 30:
+            raise ValueError(f"LLM system_design.{key} missing or too short")
+
+    repos = parsed.get("developer_repos")
+    if not isinstance(repos, list) or len(repos) < 3:
+        raise ValueError("LLM response missing developer_repos list")
+    valid_repos = sum(
+        1 for r in repos
+        if isinstance(r, dict) and str(r.get("name", "")).strip() and len(str(r.get("overview", "")).strip()) >= 30
+    )
+    if valid_repos < 3:
+        raise ValueError(f"LLM returned only {valid_repos} substantive developer_repos")
+
+
+def reconcile_digest_with_sources(
+    data: dict,
+    hf_papers: list[dict],
+    github_repos: list[dict],
+    hn_stories: list[dict],
+    today_topic: dict,
+) -> dict:
+    """Validate LLM JSON structure and ground URLs/metrics against authoritative fetched sources."""
+    all_signals = hf_papers + hn_stories
+    raw_breakthroughs = data.get("breakthroughs")
+    if not isinstance(raw_breakthroughs, list):
+        raw_breakthroughs = []
+
+    validated_breakthroughs = []
+    used_urls = set()
+    for b in raw_breakthroughs[:4]:
+        if not isinstance(b, dict):
+            continue
+        headline = str(b.get("headline", "")).strip()
+        content = str(b.get("content", "")).strip()
+        if not headline or not content:
+            continue
+        matched = _match_source_signal(b, all_signals)
+        url = (matched.get("url") if matched else None) or str(b.get("url", "")).strip()
+        source_title = matched.get("title", headline) if matched else headline
+        company = str(b.get("company") or (matched.get("source_org") if matched else "") or "Research Community").strip()
+        if url:
+            used_urls.add(extract_canonical_id(url))
+        validated_breakthroughs.append({
+            "headline": headline,
+            "company": company,
+            "content": content,
+            "url": url,
+            "source_title": source_title,
+        })
+
+    # Pad breakthroughs from verified signals if LLM returned fewer than 4
+    for sig in all_signals:
+        if len(validated_breakthroughs) >= 4:
+            break
+        canon = extract_canonical_id(sig.get("url", ""))
+        if canon and canon in used_urls:
+            continue
+        raw_summary = sig.get("summary") or f"Trending engineering discussion on Hacker News with {sig.get('score', 0)} points."
+        validated_breakthroughs.append({
+            "headline": sig["title"],
+            "company": sig.get("source_org", "Research Community"),
+            "content": _trim_at_sentence(raw_summary, max_len=650),
+            "url": sig.get("url", ""),
+            "source_title": sig["title"],
+        })
+        if canon:
+            used_urls.add(canon)
+
+    sd = data.get("system_design")
+    if not isinstance(sd, dict):
+        sd = {}
+    validated_sd = {
+        "topic": today_topic["topic"],
+        "fundamental_problem": str(sd.get("fundamental_problem") or f"Core bottleneck addressed by {today_topic['focus']}.").strip(),
+        "intuitive_mental_model": str(sd.get("intuitive_mental_model") or f"Think of {today_topic['topic']} as balancing throughput, state, and safety under load.").strip(),
+        "architecture_flow": str(sd.get("architecture_flow") or f"Requests flow through layers implementing {today_topic['focus']}.").strip(),
+        "engineering_tradeoffs": str(sd.get("engineering_tradeoffs") or "Designers balance latency, memory overhead, consistency guarantees, and operational simplicity.").strip(),
+        "production_case_study": str(sd.get("production_case_study") or today_topic["case_study"]).strip(),
+        "interview_takeaway": str(sd.get("interview_takeaway") or f"Focus on {today_topic['focus']} and explain concrete trade-offs from {today_topic['case_study']}.").strip(),
+    }
+
+    # Reconcile developer_repos strictly against authoritative github_repos candidates
+    repo_lookup = {r["name"].lower(): r for r in github_repos}
+    validated_repos = []
+    seen_repo_names = set()
+    for r in (data.get("developer_repos") or []):
+        if not isinstance(r, dict):
+            continue
+        r_name = str(r.get("name", "")).strip()
+        key = r_name.lower()
+        if key in repo_lookup and key not in seen_repo_names:
+            truth = repo_lookup[key]
+            seen_repo_names.add(key)
+            validated_repos.append({
+                "name": truth["name"],
+                "category": str(r.get("category") or "Developer Tooling").strip(),
+                "stars": truth["stars"],
+                "language": truth["language"],
+                "url": truth["url"],
+                "overview": str(r.get("overview") or truth["description"]).strip(),
+            })
+        if len(validated_repos) >= 5:
+            break
+
+    for candidate in github_repos:
+        if len(validated_repos) >= 5:
+            break
+        key = candidate["name"].lower()
+        if key not in seen_repo_names:
+            seen_repo_names.add(key)
+            validated_repos.append({
+                "name": candidate["name"],
+                "category": "Developer Tooling",
+                "stars": candidate["stars"],
+                "language": candidate["language"],
+                "url": candidate["url"],
+                "overview": candidate["description"],
+            })
+
+    return {
+        "breakthroughs": validated_breakthroughs[:4],
+        "system_design": validated_sd,
+        "developer_repos": validated_repos[:5],
+    }
+
+
+def build_fallback_digest(hf_papers, github_repos, hn_stories, today_topic) -> dict:
+    """Deterministic fallback digest when all LLM endpoints are unreachable."""
+    print("⚠️ All LLM curation attempts failed; using deterministic source-grounded fallback.")
+    return reconcile_digest_with_sources({}, hf_papers, github_repos, hn_stories, today_topic)
+
+
+def curate_with_groq(hf_papers, github_repos, hn_stories, today_topic, local_now: datetime.datetime | None = None):
     """
-    Synthesize high-density technical digest using Groq LPU (GPT-OSS).
-    Strict rules:
-    - Section 1: 4 genuine daily AI/ML breakthroughs synthesized EXCLUSIVELY from today's live Hugging Face papers or Hacker News.
-    - Section 2: Full-page System Design Masterclass on the randomly chosen HLD/LLD topic.
-    - Section 3: 5 standout developer repositories chosen EXCLUSIVELY from today's un-delivered GitHub candidates.
-    - Strictly NO terminal commands or CLI code snippets!
+    Synthesize high-density technical digest using Groq LPU with retries,
+    JSON-mode fallback, and multi-model failover.
     """
     print("🧠 [2/4] Synthesizing technical briefing via Groq LPU (Zero-Slop Standard)...")
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         raise ValueError("GROQ_API_KEY environment variable is missing!")
 
-    client = Groq(api_key=api_key)
-    today = datetime.date.today()
+    client = Groq(api_key=api_key, timeout=45.0)
+    local_now = local_now or get_local_now()
 
     system_prompt = f"""You are a Principal Software Architect compiling a high-quality, beginner-friendly 3-page daily briefing for software developers and computer science freshers.
 
 STRICT EDITORIAL RULES:
 1. FORBIDDEN WORDS: revolutionary, game-changer, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, in today's fast-paced, cutting-edge, elevate, seamlessly.
-2. ZERO STALE HALLUCINATIONS IN BREAKTHROUGHS:
+2. ZERO STALE HALLUCINATIONS & STRICT DOMAIN FILTER IN BREAKTHROUGHS:
    - You MUST extract the 4 breakthroughs EXCLUSIVELY from the provided 'hugging_face_papers' and 'hacker_news_stories' in the user prompt.
-   - For each item, state the real paper/project title, authoring lab/institution or research domain (e.g. Computer Vision Lab, Autonomous Driving AI, Causal Inference Lab, Robotics), explain what was built in plain English, how it works under the hood (without academic jargon), and its concrete software engineering benefit.
-   - STRICTLY FORBIDDEN: Do NOT write about old announcements like GPT-4 Turbo, Gemini 1.5 Pro, Claude 3.5 Sonnet, or LLaMA 3. The breakthroughs MUST reflect today's ingested papers!
+   - ONLY choose items relevant to Software Engineering, AI/ML, Systems, Security, or Computer Science (never medical, pharma, or automotive industry news).
+   - For each item, copy the exact `url` from the chosen input signal into the `url` field, and use the provided `source_org` attribution (do NOT invent fictional lab names).
+   - State ONLY metrics or percentages explicitly present in the provided input summary; never fabricate benchmark numbers.
+   - Write a rich 5-6 sentence paragraph in plain English explaining what was built, how it works under the hood, and its practical software engineering benefit.
 3. MANDATORY SYSTEM DESIGN TOPIC FOR TODAY ({today_topic['category']}):
    - You MUST base today's entire Page 2 masterclass on: '{today_topic["topic"]}'.
    - Core focus: {today_topic["focus"]}.
    - Production case study: {today_topic["case_study"]}.
-   - If this is a Low-Level Design (LLD) topic, discuss class structures, design patterns, thread safety, and data structures. If this is a High-Level Design (HLD) topic, discuss microservices, caching, consensus, and horizontal scaling.
-   - Do NOT pick any other topic!
+   - If LLD, cover class structures, design patterns, thread safety, and data structures. If HLD, cover distributed components, caching, consensus, and scaling.
 4. STANDOUT DEVELOPER REPOSITORIES:
    - You MUST pick 5 repositories EXCLUSIVELY from the provided 'github_trending' candidates.
-   - Use their exact repository name, stars, language, and URL.
-   - Do NOT pick any repository not in the input list!
-5. ZERO TERMINAL COMMANDS: Do NOT include any CLI commands, bash snippets, or code installation blocks.
-6. COMPLETE COVERAGE: Write detailed, engaging paragraphs that provide substantial educational depth and fill the page budget.
+   - Use their exact repository `name`, `stars`, `language`, and `url`.
+5. ZERO TERMINAL COMMANDS: Do NOT include CLI commands, bash snippets, or code installation blocks.
 
 Return a valid JSON object matching this exact schema:
 {{
   "breakthroughs": [
     {{
-      "headline": "Direct factual headline of paper or breakthrough",
-      "company": "Research Lab / Institution / Organization",
-      "content": "A detailed, engaging 4-5 sentence paragraph explaining in plain English: what was released or discovered, how the technology works under the hood (in simple terms), and why it provides a major practical advantage for software developers."
+      "headline": "Clear factual headline of paper or engineering release",
+      "company": "Exact source_org / author attribution from input",
+      "url": "Exact URL from input candidate",
+      "content": "Detailed 5-6 sentence plain-English technical summary."
     }}
   ],
   "system_design": {{
     "topic": "{today_topic['topic']}",
-    "fundamental_problem": "A clear, compelling 3-4 sentence explanation of the real-world dilemma: why this system/component becomes a bottleneck, detailing the physical dilemma (thread race conditions, lock contention, memory leaks, latency spikes, or network partitions).",
-    "intuitive_mental_model": "A memorable, intuitive real-world analogy (e.g. restaurant waiter with water pitcher, parliamentary quorum voting, library index cards, post office routing, traffic toll-booth) explaining the core concept in simple terms.",
-    "architecture_flow": "A clear step-by-step walkthrough of how the system operates and coordinates requests.",
-    "engineering_tradeoffs": "A balanced explanation of the tricky challenges and trade-offs (e.g. memory vs CPU, optimistic vs pessimistic locks, consistency vs availability).",
-    "production_case_study": "{today_topic['case_study']} - detailed explanation of how it was implemented at scale with specific engineering metrics.",
-    "interview_takeaway": "An exact, concise script of what a software engineer or fresher should say in a technical interview when asked about this architectural pattern or LLD problem."
+    "fundamental_problem": "Clear 3-4 sentence explanation of the bottleneck and real-world dilemma.",
+    "intuitive_mental_model": "Memorable real-world analogy explaining the core concept simply.",
+    "architecture_flow": "Clear numbered step-by-step walkthrough of how the system operates.",
+    "engineering_tradeoffs": "Balanced explanation of architectural trade-offs and edge cases.",
+    "production_case_study": "{today_topic['case_study']} - concrete implementation details and trade-offs.",
+    "interview_takeaway": "Concise interview explanation script for freshers and engineers."
   }},
   "developer_repos": [
     {{
       "name": "owner/repo",
       "category": "Backend & Database / DevOps & Cloud / Frontend & UI / Developer Tooling / AI Engine",
-      "stars": "e.g. 15,000+ Stars",
-      "language": "e.g. TypeScript / Rust / Python / Go",
-      "url": "https://github.com/...",
-      "overview": "A clear, engaging 3-4 sentence paragraph explaining in simple terms what this project does, the concrete problem it solves for developers, and why it is superior to traditional alternatives or building from scratch."
+      "stars": "Exact stars string from input",
+      "language": "Exact language from input",
+      "url": "Exact URL from input",
+      "overview": "Engaging 3-4 sentence explanation of what this project solves and why engineers adopt it."
     }}
   ]
 }}
 
-Provide exactly:
-- Exactly 4 entries in `breakthroughs` (derived from today's papers).
-- Exactly 1 complete masterclass on '{today_topic["topic"]}' in `system_design`.
-- Exactly 5 standout entries in `developer_repos` (chosen from today's github_trending)."""
+Provide exactly 4 `breakthroughs`, 1 `system_design`, and 5 `developer_repos`."""
 
     user_content = json.dumps({
         "hugging_face_papers": hf_papers[:8],
-        "github_trending": github_repos[:15],
-        "hacker_news_stories": hn_stories[:8]
+        "github_trending": github_repos[:14],
+        "hacker_news_stories": hn_stories[:10],
     })
-
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-120b",
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Here are today's live ingested signals for {today.strftime('%d %B %Y')}:\n{user_content}\n\nCompile today's dynamic, zero-slop 3-page briefing following the exact schema."}
-        ],
-        response_format={"type": "json_object"},
-        temperature=0.3
+    user_message = (
+        f"Here are today's live ingested signals for {local_now.strftime('%d %B %Y')}:\n"
+        f"{user_content}\n\nCompile today's dynamic, zero-slop 3-page briefing following the exact schema."
     )
 
-    data = json.loads(response.choices[0].message.content)
-    
-    # Guarantee exactly 5 developer repositories are populated on Page 3
-    curated_repos = data.get("developer_repos", [])
-    if len(curated_repos) < 5 and github_repos:
-        existing_names = set(r.get("name", "").lower() for r in curated_repos)
-        for candidate in github_repos:
-            c_name = candidate.get("name", "")
-            if c_name.lower() not in existing_names:
-                curated_repos.append({
-                    "name": c_name,
-                    "category": "Developer Tooling",
-                    "stars": candidate.get("stars", ""),
-                    "language": candidate.get("language", "General"),
-                    "overview": candidate.get("description") or "Open-source developer utility with active maintenance.",
-                    "url": candidate.get("url", f"https://github.com/{c_name}")
-                })
-                existing_names.add(c_name.lower())
-                if len(curated_repos) >= 5:
-                    break
-    data["developer_repos"] = curated_repos[:5]
+    last_error = None
+    for model_name in GROQ_MODELS:
+        use_json_mode = True
+        for attempt in range(1, 3):
+            try:
+                kwargs = {
+                    "model": model_name,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_message},
+                    ],
+                    "temperature": 0.3,
+                    "max_completion_tokens": 4096,
+                }
+                if use_json_mode:
+                    kwargs["response_format"] = {"type": "json_object"}
 
-    print("✅ Technical curation completed.")
-    return data
+                response = client.chat.completions.create(**kwargs)
+                raw_content = response.choices[0].message.content
+                parsed = extract_json_from_llm(raw_content)
+                validate_llm_schema(parsed)
+                reconciled = reconcile_digest_with_sources(
+                    parsed, hf_papers, github_repos, hn_stories, today_topic
+                )
+                print(f"✅ Technical curation completed via {model_name} (attempt {attempt}).")
+                return reconciled
+            except BadRequestError as e:
+                last_error = e
+                err_str = str(e)
+                if "json_validate_failed" in err_str and use_json_mode:
+                    print(f"⚠️ {model_name} failed strict JSON mode; retrying without response_format...")
+                    use_json_mode = False
+                    continue
+                print(f"⚠️ {model_name} BadRequestError: {e}")
+                break
+            except Exception as e:
+                last_error = e
+                wait_sec = 1.5 * attempt
+                print(f"⚠️ {model_name} attempt {attempt} failed ({e}); retrying in {wait_sec}s...")
+                time.sleep(wait_sec)
+
+    print(f"⚠️ Groq curation exhausted all models (last error: {last_error}).")
+    return build_fallback_digest(hf_papers, github_repos, hn_stories, today_topic)
 
 
-def generate_pdf(digest_data, output_filename="Morning_Tech_Pulse.pdf"):
-    """
-    Compile structured briefing into an executive-grade 3-page PDF using ReportLab.
-    - Page 1: Daily AI Breakthroughs & Lab Innovations (From live research papers)
-    - Page 2: System Design Masterclass (Randomly chosen HLD / LLD topic)
-    - Page 3: Standout Developer Repositories across Tech Stack (5 fresh repos)
-    - Full justified text alignment, professional spacing, zero colored boxes, zero static footers.
-    - Exactly 3 Pages total!
-    """
-    print(f"📄 [3/4] Compiling strictly budgeted 3-Page PDF report ({output_filename})...")
-    
-    # Printable area: 612 x 792 pt. Margins: 34 pt -> Width: 544 pt, Height: 736 pt
+class _PageCountTracker:
+    """Track exact rendered page count during ReportLab document build."""
+
+    def __init__(self):
+        self.pages = 0
+
+    def on_page(self, canvas, doc):
+        self.pages = max(self.pages, canvas.getPageNumber())
+
+
+def _build_pdf_once(
+    digest_data: dict,
+    output_filename: str,
+    today_str: str,
+    density: dict,
+) -> int:
+    """Render one pass of the 3-page PDF under the given density settings and return exact page count."""
     doc = SimpleDocTemplate(
         output_filename,
         pagesize=letter,
         leftMargin=34,
         rightMargin=34,
-        topMargin=26,
-        bottomMargin=26
+        topMargin=density["margin_v"],
+        bottomMargin=density["margin_v"],
     )
 
     styles = getSampleStyleSheet()
-
     main_title = ParagraphStyle(
-        'MainTitle',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        "MainTitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
         fontSize=15,
         leading=18,
-        textColor=colors.HexColor('#0f172a')
+        textColor=colors.HexColor("#0f172a"),
     )
     date_meta = ParagraphStyle(
-        'DateMeta',
-        parent=styles['Normal'],
-        fontName='Helvetica',
+        "DateMeta",
+        parent=styles["Normal"],
+        fontName="Helvetica",
         fontSize=8.5,
         leading=11,
-        textColor=colors.HexColor('#64748b'),
-        alignment=TA_RIGHT
+        textColor=colors.HexColor("#64748b"),
+        alignment=TA_RIGHT,
     )
     article_title = ParagraphStyle(
-        'ArticleTitle',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=10.5,
-        leading=13.5,
-        textColor=colors.HexColor('#0f172a'),
+        "ArticleTitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=density["title_size"],
+        leading=density["title_leading"],
+        textColor=colors.HexColor("#0f172a"),
         spaceBefore=1,
-        spaceAfter=1.5
+        spaceAfter=1.5,
     )
     topic_header = ParagraphStyle(
-        'TopicHeader',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        "TopicHeader",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
         fontSize=12.5,
         leading=15.5,
-        textColor=colors.HexColor('#0f172a'),
+        textColor=colors.HexColor("#0f172a"),
         spaceBefore=0,
-        spaceAfter=3
+        spaceAfter=3,
     )
     section_subhead = ParagraphStyle(
-        'SectionSubhead',
-        parent=styles['Normal'],
-        fontName='Helvetica-Bold',
-        fontSize=9.2,
-        leading=12.5,
-        textColor=colors.HexColor('#0369a1'),
-        spaceBefore=3,
-        spaceAfter=1
+        "SectionSubhead",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=density["subhead_size"],
+        leading=density["subhead_leading"],
+        textColor=colors.HexColor("#0369a1"),
+        spaceBefore=density["subhead_before"],
+        spaceAfter=1,
     )
     body_justified = ParagraphStyle(
-        'BodyJustified',
-        parent=styles['Normal'],
-        fontName='Helvetica',
-        fontSize=8.8,
-        leading=12.8,
-        textColor=colors.HexColor('#334155'),
+        "BodyJustified",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=density["body_size"],
+        leading=density["body_leading"],
+        textColor=colors.HexColor("#334155"),
         alignment=TA_JUSTIFY,
-        spaceAfter=2
+        spaceAfter=density["body_after"],
+    )
+    p1_body = ParagraphStyle(
+        "P1Body",
+        parent=body_justified,
+        fontSize=density["p1_body_size"],
+        leading=density["p1_body_leading"],
+        spaceAfter=density["p1_body_after"],
+    )
+    link_style = ParagraphStyle(
+        "LinkStyle",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.3,
+        leading=11.0,
+        textColor=colors.HexColor("#2563eb"),
+        spaceAfter=1,
     )
 
-    today_str = datetime.date.today().strftime('%A, %d %B %Y')
     story = []
 
-    # ==========================================
     # PAGE 1: LATEST BREAKTHROUGHS & INNOVATIONS
-    # ==========================================
     story.append(Paragraph("<b>MORNING TECH PULSE</b>", main_title))
-    story.append(Paragraph(f"{today_str}", date_meta))
-    story.append(Spacer(1, 4))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#0f172a'), spaceBefore=2, spaceAfter=8))
+    story.append(Paragraph(safe_pdf_text(today_str), date_meta))
+    story.append(Spacer(1, density["spacer"]))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0f172a"), spaceBefore=2, spaceAfter=8))
 
     breakthroughs = digest_data.get("breakthroughs", [])[:4]
     for idx, item in enumerate(breakthroughs):
-        headline = item.get("headline", "AI Innovation")
-        company = item.get("company", "Research Lab")
-        content = item.get("content", "")
+        headline = safe_pdf_text(item.get("headline", "AI Innovation"))
+        company = safe_pdf_text(item.get("company", "Research Community"))
+        content = safe_pdf_text(item.get("content", ""))
+        url = (item.get("url") or "").strip()
 
-        story.append(Paragraph(f"<b>{sanitize_text(headline)}</b> &nbsp;•&nbsp; <font color='#0284c7'><b>{sanitize_text(company)}</b></font>", article_title))
+        story.append(Paragraph(
+            f"<b>{headline}</b> &nbsp;&bull;&nbsp; <font color='#0284c7'><b>{company}</b></font>",
+            article_title,
+        ))
         story.append(Spacer(1, 2))
-        story.append(Paragraph(sanitize_text(content), body_justified))
-        story.append(Spacer(1, 4))
+        story.append(Paragraph(content, p1_body))
+        if url:
+            story.append(Paragraph(
+                f"<font color='#2563eb'><a href={safe_pdf_href(url)}><u>Source: {safe_pdf_text(url)}</u></a></font>",
+                link_style,
+            ))
+        story.append(Spacer(1, density["p1_gap"]))
         if idx < len(breakthroughs) - 1:
-            story.append(HRFlowable(width="100%", thickness=0.4, color=colors.HexColor('#e2e8f0'), spaceBefore=2, spaceAfter=5))
+            story.append(HRFlowable(width="100%", thickness=0.4, color=colors.HexColor("#e2e8f0"), spaceBefore=2, spaceAfter=density["p1_rule_after"]))
 
     story.append(PageBreak())
 
-    # ==========================================
-    # PAGE 2: SYSTEM DESIGN MASTERCLASS (FULL PAGE)
-    # ==========================================
+    # PAGE 2: SYSTEM DESIGN MASTERCLASS
     sd = digest_data.get("system_design", {})
-    topic = sd.get("topic", "System Design: Architecture Masterclass")
-    problem = sd.get("fundamental_problem", "")
-    analogy = sd.get("intuitive_mental_model", "")
-    flow = sd.get("architecture_flow", "")
-    tradeoffs = sd.get("engineering_tradeoffs", "")
-    case_study = sd.get("production_case_study", "")
-    interview = sd.get("interview_takeaway", "")
+    story.append(Paragraph(f"<b>{safe_pdf_text(sd.get('topic', 'System Design Masterclass'))}</b>", topic_header))
+    story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor("#0f172a"), spaceBefore=2, spaceAfter=8))
 
-    story.append(Paragraph(f"<b>{sanitize_text(topic)}</b>", topic_header))
-    story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor('#0f172a'), spaceBefore=2, spaceAfter=8))
-
-    story.append(Paragraph("The Fundamental Problem", section_subhead))
-    story.append(Paragraph(sanitize_text(problem), body_justified))
-
-    story.append(Paragraph("The Intuitive Mental Model", section_subhead))
-    story.append(Paragraph(sanitize_text(analogy), body_justified))
-
-    story.append(Paragraph("How the Architecture Operates Step-by-Step", section_subhead))
-    story.append(Paragraph(sanitize_text(flow), body_justified))
-
-    story.append(Paragraph("The Engineering Trade-Offs & Tricky Challenges", section_subhead))
-    story.append(Paragraph(sanitize_text(tradeoffs), body_justified))
-
-    story.append(Paragraph("Real-World Production Practice", section_subhead))
-    story.append(Paragraph(sanitize_text(case_study), body_justified))
-
-    story.append(Paragraph("Key Takeaway for Tech Interviews & Portfolio Projects", section_subhead))
-    story.append(Paragraph(sanitize_text(interview), body_justified))
+    sections = [
+        ("The Fundamental Problem", sd.get("fundamental_problem", "")),
+        ("The Intuitive Mental Model", sd.get("intuitive_mental_model", "")),
+        ("How the Architecture Operates Step-by-Step", sd.get("architecture_flow", "")),
+        ("The Engineering Trade-Offs & Tricky Challenges", sd.get("engineering_tradeoffs", "")),
+        ("Real-World Production Practice", sd.get("production_case_study", "")),
+        ("Key Takeaway for Tech Interviews & Portfolio Projects", sd.get("interview_takeaway", "")),
+    ]
+    for heading, body in sections:
+        story.append(Paragraph(heading, section_subhead))
+        story.append(Paragraph(safe_pdf_text(body), body_justified))
 
     story.append(PageBreak())
 
-    # ==========================================
-    # PAGE 3: STANDOUT DEVELOPER REPOSITORIES ACROSS TECH STACK
-    # ==========================================
+    # PAGE 3: STANDOUT DEVELOPER REPOSITORIES
     story.append(Paragraph("<b>Standout Open-Source Repositories (Curated for Developers)</b>", topic_header))
-    story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor('#0f172a'), spaceBefore=2, spaceAfter=8))
+    story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor("#0f172a"), spaceBefore=2, spaceAfter=8))
 
     repos = digest_data.get("developer_repos", [])[:5]
     for idx, r in enumerate(repos):
-        name = r.get("name", "owner/repo")
-        category = r.get("category", "Developer Tool")
-        stars = r.get("stars", "")
-        lang = r.get("language", "General")
-        overview = r.get("overview", "")
-        url = r.get("url", "https://github.com")
+        name = safe_pdf_text(r.get("name", "owner/repo"))
+        category = safe_pdf_text(r.get("category", "Developer Tool"))
+        stars = safe_pdf_text(r.get("stars", ""))
+        lang = safe_pdf_text(r.get("language", "General"))
+        overview = safe_pdf_text(r.get("overview", ""))
+        raw_url = r.get("url", "https://github.com")
 
         story.append(Paragraph(
-            f"<b>{sanitize_text(name)}</b> &nbsp;•&nbsp; <font color='#0284c7'><b>{sanitize_text(category)}</b></font> &nbsp;•&nbsp; <font color='#64748b'>{sanitize_text(stars)} ({sanitize_text(lang)})</font>",
-            article_title
+            f"<b>{name}</b> &nbsp;&bull;&nbsp; <font color='#0284c7'><b>{category}</b></font> "
+            f"&nbsp;&bull;&nbsp; <font color='#64748b'>{stars} ({lang})</font>",
+            article_title,
         ))
         story.append(Spacer(1, 1))
-        story.append(Paragraph(sanitize_text(overview), body_justified))
+        story.append(Paragraph(overview, body_justified))
         story.append(Spacer(1, 1))
-        story.append(Paragraph(f"<font color='#2563eb'><a href='{url}'><u>GitHub Link: {url}</u></a></font>", body_justified))
-        story.append(Spacer(1, 4))
+        story.append(Paragraph(
+            f"<font color='#2563eb'><a href={safe_pdf_href(raw_url)}><u>GitHub Link: {safe_pdf_text(raw_url)}</u></a></font>",
+            link_style,
+        ))
+        story.append(Spacer(1, density["spacer"]))
         if idx < len(repos) - 1:
-            story.append(HRFlowable(width="100%", thickness=0.4, color=colors.HexColor('#e2e8f0'), spaceBefore=2, spaceAfter=5))
+            story.append(HRFlowable(width="100%", thickness=0.4, color=colors.HexColor("#e2e8f0"), spaceBefore=2, spaceAfter=density["rule_after"]))
 
-    doc.build(story)
-    
-    # Verify strict page count <= 3
-    with open(output_filename, 'rb') as f:
-        pdf_bytes = f.read()
-    page_count = len(re.findall(rb'/Type\s*/Page\b', pdf_bytes))
-    print(f"✅ Verified PDF generated with exactly {page_count} pages (Budget: 3 Pages).")
+    tracker = _PageCountTracker()
+    doc.build(story, onFirstPage=tracker.on_page, onLaterPages=tracker.on_page)
+    return tracker.pages
+
+
+def generate_pdf(
+    digest_data: dict,
+    output_filename: str = "Morning_Tech_Pulse.pdf",
+    local_now: datetime.datetime | None = None,
+) -> str:
+    """
+    Compile structured briefing into a strictly budgeted 3-page PDF using adaptive density fitting.
+    """
+    print(f"📄 [3/4] Compiling strictly budgeted 3-Page PDF report ({output_filename})...")
+    local_now = local_now or get_local_now()
+    today_str = local_now.strftime("%A, %d %B %Y")
+
+    density_tiers = [
+        {
+            "name": "executive",
+            "margin_v": 26,
+            "title_size": 10.6,
+            "title_leading": 13.8,
+            "subhead_size": 9.3,
+            "subhead_leading": 12.6,
+            "subhead_before": 4,
+            "body_size": 8.9,
+            "body_leading": 12.9,
+            "body_after": 2.5,
+            "p1_body_size": 9.4,
+            "p1_body_leading": 13.8,
+            "p1_body_after": 3,
+            "p1_gap": 6,
+            "p1_rule_after": 7,
+            "spacer": 4,
+            "rule_after": 5,
+        },
+        {
+            "name": "compact",
+            "margin_v": 22,
+            "title_size": 10.0,
+            "title_leading": 12.8,
+            "subhead_size": 8.9,
+            "subhead_leading": 11.8,
+            "subhead_before": 2.5,
+            "body_size": 8.4,
+            "body_leading": 11.8,
+            "body_after": 1.5,
+            "p1_body_size": 8.8,
+            "p1_body_leading": 12.6,
+            "p1_body_after": 2,
+            "p1_gap": 3.5,
+            "p1_rule_after": 4.5,
+            "spacer": 2.5,
+            "rule_after": 3.5,
+        },
+        {
+            "name": "ultra_compact",
+            "margin_v": 18,
+            "title_size": 9.5,
+            "title_leading": 11.8,
+            "subhead_size": 8.4,
+            "subhead_leading": 10.8,
+            "subhead_before": 1.5,
+            "body_size": 7.8,
+            "body_leading": 10.6,
+            "body_after": 1.0,
+            "p1_body_size": 8.0,
+            "p1_body_leading": 11.0,
+            "p1_body_after": 1.0,
+            "p1_gap": 2.0,
+            "p1_rule_after": 3.0,
+            "spacer": 1.5,
+            "rule_after": 2.5,
+        },
+    ]
+
+    page_count = 0
+    for tier in density_tiers:
+        page_count = _build_pdf_once(digest_data, output_filename, today_str, tier)
+        if page_count <= 3:
+            print(f"✅ Verified PDF generated with {page_count} pages (tier={tier['name']}, budget=3).")
+            return output_filename
+        print(f"⚠️ Density tier '{tier['name']}' rendered {page_count} pages; tightening layout...")
+
+    # Final defensive truncation if extreme LLM output still exceeded 3 pages
+    trimmed = json.loads(json.dumps(digest_data))
+    for b in trimmed.get("breakthroughs", []):
+        b["content"] = b.get("content", "")[:520]
+    for k, v in trimmed.get("system_design", {}).items():
+        if k != "topic" and isinstance(v, str):
+            trimmed["system_design"][k] = v[:520]
+    for r in trimmed.get("developer_repos", []):
+        r["overview"] = r.get("overview", "")[:360]
+    page_count = _build_pdf_once(trimmed, output_filename, today_str, density_tiers[-1])
+    print(f"✅ Verified PDF generated after trim with {page_count} pages (budget=3).")
     return output_filename
 
 
-def dispatch_via_email(digest_data, pdf_path="Morning_Tech_Pulse.pdf"):
+def dispatch_via_email(
+    digest_data: dict,
+    pdf_path: str = "Morning_Tech_Pulse.pdf",
+    local_now: datetime.datetime | None = None,
+) -> None:
     """
-    Deliver the briefing directly to Vivek Kanugula via Gmail SMTP.
-    Clean minimalist notification body; all content lives inside the attached 3-page PDF.
+    Deliver the briefing via Gmail SMTP SSL (Port 465) with HTML escaping and retry logic.
     """
     print("✉️ [4/4] Sending minimalist dispatch with attached PDF via Gmail SMTP...")
-    
     sender = os.getenv("SENDER_EMAIL")
     recipient = os.getenv("RECEIVER_EMAIL", sender)
     password = os.getenv("GMAIL_APP_PASSWORD")
+    recipient_name = os.getenv("RECIPIENT_NAME", "Vivek")
 
     if not sender or not password:
         raise ValueError("SENDER_EMAIL and GMAIL_APP_PASSWORD must be configured!")
 
-    today_str = datetime.date.today().strftime('%d %b %Y')
-    first_headline = digest_data.get("breakthroughs", [{}])[0].get("headline", "Daily Technical Briefing")
-    subject = f"Morning Tech Pulse: {first_headline} [{today_str}]"
+    local_now = local_now or get_local_now()
+    today_str = local_now.strftime("%d %b %Y")
+    breakthroughs = digest_data.get("breakthroughs") or []
+    first_headline = (
+        breakthroughs[0].get("headline", "Daily Technical Briefing")
+        if breakthroughs and isinstance(breakthroughs[0], dict)
+        else "Daily Technical Briefing"
+    )
     topic_name = digest_data.get("system_design", {}).get("topic", "System Design Masterclass")
+
+    subject = f"Morning Tech Pulse: {sanitize_text(first_headline)} [{today_str}]"
 
     msg = MIMEMultipart("mixed")
     msg["From"] = f"Morning Tech Pulse <{sender}>"
     msg["To"] = recipient
     msg["Subject"] = subject
+    msg["Date"] = formatdate(localtime=False)
 
-    # Minimal clean notification email body displaying today's dynamic topic
+    esc_name = html.escape(recipient_name)
+    esc_headline = html.escape(sanitize_text(first_headline)[:65])
+    esc_topic = html.escape(sanitize_text(topic_name))
+
     html_notification = f"""
     <!DOCTYPE html>
     <html>
@@ -946,16 +1560,16 @@ def dispatch_via_email(digest_data, pdf_path="Morning_Tech_Pulse.pdf"):
       <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
         <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 0; margin-bottom: 8px;">Morning Tech Pulse</h2>
         <p style="font-size: 14px; line-height: 1.5; color: #475569; margin-bottom: 16px;">
-          Good morning Vivek. Your curated daily technical briefing for <strong>{today_str}</strong> is attached as a concise 3-page PDF.
+          Good morning {esc_name}. Your curated daily technical briefing for <strong>{html.escape(today_str)}</strong> is attached as a concise 3-page PDF.
         </p>
         <div style="background-color: #f1f5f9; border-left: 3px solid #0284c7; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #334155; border-radius: 0 4px 4px 0;">
           📄 <strong>Attached:</strong> <code>Morning_Tech_Pulse.pdf</code> (3-Page Executive PDF)<br/>
-          • <strong>Page 1:</strong> Daily AI Breakthroughs ({sanitize_text(first_headline)[:45]}...)<br/>
-          • <strong>Page 2:</strong> {sanitize_text(topic_name)}<br/>
+          • <strong>Page 1:</strong> Daily AI Breakthroughs ({esc_headline}...)<br/>
+          • <strong>Page 2:</strong> {esc_topic}<br/>
           • <strong>Page 3:</strong> Standout Developer Repositories Across Full Tech Stack
         </div>
         <p style="font-size: 11px; color: #94a3b8; margin-top: 18px; margin-bottom: 0;">
-          Autonomous Pipeline • Delivered via Gmail SMTP & GitHub Actions Cloud
+          Autonomous Pipeline • Delivered via Gmail SMTP &amp; GitHub Actions Cloud
         </p>
       </div>
     </body>
@@ -963,45 +1577,81 @@ def dispatch_via_email(digest_data, pdf_path="Morning_Tech_Pulse.pdf"):
     """
     msg.attach(MIMEText(html_notification, "html", "utf-8"))
 
-    # Attach the 3-page PDF
     if os.path.exists(pdf_path):
         with open(pdf_path, "rb") as f:
             pdf_attachment = MIMEApplication(f.read(), _subtype="pdf")
-            pdf_attachment.add_header('Content-Disposition', 'attachment', filename="Morning_Tech_Pulse.pdf")
+            pdf_attachment.add_header("Content-Disposition", "attachment", filename="Morning_Tech_Pulse.pdf")
             msg.attach(pdf_attachment)
 
     clean_password = password.replace(" ", "")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as server:
-        server.login(sender, clean_password)
-        server.sendmail(sender, [recipient], msg.as_string())
+    last_err = None
+    for attempt in range(1, 4):
+        try:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=25) as server:
+                server.login(sender, clean_password)
+                server.sendmail(sender, [recipient], msg.as_string())
+            print(f"🎉 3-Page Executive PDF Briefing delivered successfully to {recipient}!")
+            return
+        except Exception as e:
+            last_err = e
+            wait_sec = 2 * attempt
+            print(f"⚠️ SMTP attempt {attempt} failed ({e}); retrying in {wait_sec}s...")
+            time.sleep(wait_sec)
+    raise RuntimeError(f"Failed to send email after 3 attempts: {last_err}")
 
-    print(f"🎉 3-Page Executive PDF Briefing delivered successfully to {recipient}!")
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Morning Tech Pulse Daily Dispatcher")
+    parser.add_argument("--dry-run", action="store_true", help="Compile PDF without sending email or updating history")
+    parser.add_argument("--force", action="store_true", help="Bypass same-day IST idempotency check")
+    parser.add_argument("--no-email", action="store_true", help="Skip email delivery")
+    parser.add_argument("--output", default="Morning_Tech_Pulse.pdf", help="Output PDF path")
+    return parser.parse_args(argv)
 
 
-def main():
+def main(argv=None):
+    args = parse_args(argv)
+    dry_run = args.dry_run or os.getenv("DRY_RUN", "false").lower() == "true"
+    force_run = args.force or os.getenv("FORCE_RUN", "false").lower() == "true"
+    skip_email = args.no_email or dry_run
+
+    local_now = get_local_now()
+    today_ist_str = local_now.strftime("%Y-%m-%d")
+
     print("=" * 60)
-    print("🚀 Running Morning Tech Pulse Pipeline (HLD + LLD Dynamic Standard)")
+    print(f"🚀 Running Morning Tech Pulse Pipeline ({local_now.strftime('%Y-%m-%d %H:%M %Z')})")
     print("=" * 60)
 
-    # 1. Load persistent delivery history
+    # 1. Load persistent delivery history & enforce same-day IST idempotency
     history = load_history()
+    if not dry_run and not force_run and history.get("last_delivered_date") == today_ist_str:
+        print(
+            f"⏭️ Briefing already delivered for {today_ist_str} (IST). "
+            "Skipping duplicate dispatch (pass --force or FORCE_RUN=true to override)."
+        )
+        return
 
-    # 2. Randomly select undelivered topic across entire System Design (HLD + LLD)
+    # 2. Select undelivered System Design topic
     today_topic = select_system_design_topic(history)
 
-    # 3. Ingest fresh live signals with strict anti-repetition filter
-    hf_papers, github_repos, hn_stories = fetch_raw_signals(history)
+    # 3. Concurrently ingest fresh live signals with quality & anti-repetition filters
+    hf_papers, github_repos, hn_stories = fetch_raw_signals(history, local_now=local_now)
 
-    # 4. Curate zero-slop briefing via Groq
-    digest_data = curate_with_groq(hf_papers, github_repos, hn_stories, today_topic)
+    # 4. Curate zero-slop briefing via Groq with multi-model resilience
+    digest_data = curate_with_groq(hf_papers, github_repos, hn_stories, today_topic, local_now=local_now)
 
-    # 5. Compile verified 3-page PDF
-    pdf_path = generate_pdf(digest_data)
+    # 5. Compile verified strictly 3-page PDF
+    pdf_path = generate_pdf(digest_data, output_filename=args.output, local_now=local_now)
 
-    # 6. Dispatch via Gmail SMTP
-    dispatch_via_email(digest_data, pdf_path)
+    # 6. Dispatch via Gmail SMTP (unless dry-run / no-email)
+    if skip_email:
+        print(f"🧪 Dry-run/No-email mode active; skipping SMTP dispatch and history mutation. PDF saved at {pdf_path}.")
+        return
 
-    # 7. Record delivered items into history to strictly prevent repeats in future runs
+    dispatch_via_email(digest_data, pdf_path, local_now=local_now)
+
+    # 7. Record delivered items (both canonical source titles/URLs and generated headlines)
+    history["last_delivered_date"] = today_ist_str
     history["delivered_topics"].append(today_topic["topic"])
     for r in digest_data.get("developer_repos", []):
         if r.get("name"):
@@ -1009,6 +1659,10 @@ def main():
     for b in digest_data.get("breakthroughs", []):
         if b.get("headline"):
             history["delivered_breakthroughs"].append(b["headline"])
+        if b.get("source_title"):
+            history["delivered_breakthroughs"].append(b["source_title"])
+        if b.get("url"):
+            history["delivered_urls"].append(b["url"])
 
     save_history(history)
 
