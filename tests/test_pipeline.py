@@ -76,8 +76,48 @@ class TestDeduplicationAndFilters(unittest.TestCase):
     def test_hn_tech_filter(self):
         self.assertFalse(main.is_tech_hn_story("Pill to treat pancreatic cancer hailed as breakthrough", 400))
         self.assertFalse(main.is_tech_hn_story("Toyota, Nissan, and Honda to Standardize Parts", 300))
+        self.assertFalse(main.is_tech_hn_story("Matrix Multiplication is O(n^2.25) [pdf]", 450))
         self.assertFalse(main.is_tech_hn_story("Show HN: Tiny tool", 12))
-        self.assertTrue(main.is_tech_hn_story("Anneal brings formal verification to Rust via Lean 4", 210))
+        self.assertTrue(main.is_tech_hn_story("Google launches Gemini Nano Banana 3 for interactive image editing", 210))
+
+    def test_shipped_models_and_rss_feed_filters(self):
+        now = datetime.datetime(2026, 12, 10, 8, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+        self.assertTrue(main.is_base_hf_model({
+            "id": "Qwen/Qwen4-35B-A3B",
+            "likes": 7800,
+            "createdAt": "2026-12-03T02:45:46.000Z",
+        }, now))
+        self.assertFalse(main.is_base_hf_model({
+            "id": "unsloth/Qwen4-35B-A3B-GGUF",
+            "likes": 3100,
+            "createdAt": "2026-12-03T04:11:31.000Z",
+        }, now))
+        self.assertFalse(main.is_base_hf_model({
+            "id": "org/stale-model",
+            "likes": 2000,
+            "createdAt": "2025-01-01T00:00:00.000Z",
+        }, now))
+
+        or_models = [
+            {"id": "qwen/qwen4-35b-a3b", "name": "Qwen: Qwen4 35B A3B", "description": "Multimodal model.", "created": int(now.timestamp()) - 86400},
+            {"id": "qwen/qwen4-35b-a3b:tee", "name": "Qwen: Qwen4 35B A3B (TEE)", "description": "Duplicate variant.", "created": int(now.timestamp()) - 86400},
+            {"id": "~recursive/flint-latest:free", "name": "Redirect", "description": "Alias", "created": int(now.timestamp()) - 86400},
+        ]
+        parsed_or = main.parse_openrouter_models(or_models, {}, now)
+        self.assertEqual(len(parsed_or), 1)
+        self.assertEqual(parsed_or[0]["source_org"], "Qwen")
+        self.assertEqual(parsed_or[0]["url"], "https://openrouter.ai/qwen/qwen4-35b-a3b")
+
+        rss_xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0"><channel>
+          <item><title>Investing in San Francisco</title><link>https://openai.com/pr</link><pubDate>Thu, 10 Dec 2026 15:00:00 GMT</pubDate><description>Charity post.</description></item>
+          <item><title>Try Google AI Ultra in Coding Agents</title><link>https://blog.google/coding-agents</link><pubDate>Wed, 09 Dec 2026 22:30:00 +0000</pubDate><description>&lt;p&gt;Developers can now connect Ultra plans to CLI agents.&lt;/p&gt;</description></item>
+          <item><title>Very Old Announcement</title><link>https://blog.google/old</link><pubDate>Mon, 01 Jan 2024 10:00:00 +0000</pubDate><description>Old item.</description></item>
+        </channel></rss>"""
+        parsed_rss = main.parse_rss_feed(rss_xml, "Google AI", {}, now)
+        self.assertEqual(len(parsed_rss), 1)
+        self.assertEqual(parsed_rss[0]["title"], "Try Google AI Ultra in Coding Agents")
+        self.assertNotIn("<p>", parsed_rss[0]["summary"])
 
 
 class TestCurationAndReconciliation(unittest.TestCase):
@@ -96,20 +136,28 @@ class TestCurationAndReconciliation(unittest.TestCase):
             }
             for i in range(6)
         ]
-        hf_papers = [
+        shipped_models = [
             {
-                "title": "Spanner: Weights-Only Lineage Distance",
-                "summary": "Tracks LLM lineage.",
-                "source_org": "Matthew Ritch",
-                "url": "https://huggingface.co/papers/2611.41556",
+                "title": "Google ships Nano Banana 3",
+                "summary": "Google's new interactive image editing model.",
+                "source_org": "Google",
+                "url": "https://openrouter.ai/google/gemini-nano-banana-3",
+            }
+        ]
+        tech_news = [
+            {
+                "title": "Meta Is Contributing Velox to the Linux Foundation",
+                "summary": "Open-source unified execution engine moves to neutral governance.",
+                "source_org": "Meta Engineering",
+                "url": "https://engineering.fb.com/velox",
             }
         ]
         llm_data = {
             "breakthroughs": [
                 {
-                    "headline": "Spanner Traces Model Lineage Across Tokenizers",
-                    "company": "Matthew Ritch",
-                    "content": "Spanner computes lineage distance directly from weights.",
+                    "headline": "Google Ships Nano Banana 3 for Precision Image Editing",
+                    "company": "Google",
+                    "content": "Google released Nano Banana 3 with fine-grained visual editing controls for creative apps.",
                     "url": "",
                 }
             ],
@@ -131,13 +179,13 @@ class TestCurationAndReconciliation(unittest.TestCase):
             ],
         }
         topic = main.SYSTEM_DESIGN_CURRICULUM[0]
-        res = main.reconcile_digest_with_sources(llm_data, hf_papers, gh_candidates, [], topic)
+        res = main.reconcile_digest_with_sources(llm_data, shipped_models, tech_news, gh_candidates, [], topic)
 
         self.assertEqual(len(res["developer_repos"]), 5)
         self.assertEqual(res["developer_repos"][0]["stars"], "1,000 Stars")
         self.assertEqual(res["developer_repos"][0]["url"], "https://github.com/org/repo-0")
         self.assertNotIn("hallucinated/nonexistent", [r["name"] for r in res["developer_repos"]])
-        self.assertEqual(res["breakthroughs"][0]["url"], "https://huggingface.co/papers/2611.41556")
+        self.assertEqual(res["breakthroughs"][0]["url"], "https://openrouter.ai/google/gemini-nano-banana-3")
         self.assertEqual(res["system_design"]["topic"], topic["topic"])
 
     def test_groq_failover_handles_json_validate_failed(self):
@@ -149,7 +197,7 @@ class TestCurationAndReconciliation(unittest.TestCase):
                     "url": f"https://huggingface.co/papers/2612.0000{i}",
                     "content": "Detailed technical explanation describing how the architecture works and improves latency.",
                 }
-                for i in range(4)
+                for i in range(5)
             ],
             "system_design": {
                 "topic": main.SYSTEM_DESIGN_CURRICULUM[0]["topic"],
@@ -203,12 +251,13 @@ class TestCurationAndReconciliation(unittest.TestCase):
                     client_inst.chat.completions.create.side_effect = [bad_req, mock_resp_partial, mock_resp_valid]
 
                     out = main.curate_with_groq(
-                        [{"title": "Test Paper 0", "summary": "Test", "source_org": "Test Lab", "url": "https://huggingface.co/papers/2612.00000"}],
+                        [{"title": "Test Model 0", "summary": "Test", "source_org": "Test Lab", "url": "https://openrouter.ai/test/model-0"}],
+                        [],
                         [],
                         [],
                         main.SYSTEM_DESIGN_CURRICULUM[0],
                     )
-                    self.assertEqual(len(out["breakthroughs"]), 4)
+                    self.assertEqual(len(out["breakthroughs"]), 5)
                     self.assertGreater(len(out["system_design"]["fundamental_problem"]), 30)
                     self.assertEqual(client_inst.chat.completions.create.call_count, 3)
                     second_call_kwargs = client_inst.chat.completions.create.call_args_list[1].kwargs
@@ -231,7 +280,7 @@ class TestPDFAndEmailSafety(unittest.TestCase):
                     "url": f"https://example.com/paper?id={i}&ref=digest",
                     "content": stress_text,
                 }
-                for i in range(4)
+                for i in range(5)
             ],
             "system_design": {
                 "topic": "HLD: Designing Load Balancers & Rate Limiters <10ms>",
@@ -319,7 +368,8 @@ class TestWorkflowAndN8NArtifacts(unittest.TestCase):
         self.assertEqual(wf.get("settings", {}).get("timezone"), "Asia/Kolkata")
         node_names = {n["name"] for n in wf["nodes"]}
         self.assertIn("Wait & Merge All Sources", node_names)
-        self.assertIn("Fetch Hugging Face Daily Papers", node_names)
+        self.assertIn("Fetch OpenRouter New Models", node_names)
+        self.assertIn("Fetch Tech Giant AI News", node_names)
 
         groq_node = next(n for n in wf["nodes"] if n["name"] == "Groq AI & System Design Curation")
         self.assertTrue(groq_node["parameters"]["jsonBody"].startswith("={{ JSON.stringify("))

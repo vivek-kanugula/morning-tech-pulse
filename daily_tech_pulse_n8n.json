@@ -68,18 +68,31 @@
     },
     {
       "parameters": {
-        "url": "https://huggingface.co/api/daily_papers",
+        "url": "https://openrouter.ai/api/v1/models",
         "options": {
           "timeout": 10000
         }
       },
       "id": "10",
-      "name": "Fetch Hugging Face Daily Papers",
+      "name": "Fetch OpenRouter New Models",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         420,
-        500
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://blog.google/technology/ai/rss/"
+      },
+      "id": "12",
+      "name": "Fetch Tech Giant AI News",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        420,
+        640
       ]
     },
     {
@@ -114,7 +127,7 @@
     {
       "parameters": {
         "mode": "append",
-        "numberInputs": 3
+        "numberInputs": 4
       },
       "id": "11",
       "name": "Wait & Merge All Sources",
@@ -127,7 +140,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Runs ONCE after Merge receives all 3 branches\nconst hnItems = $(\"Get Story Details\").all()\n  .map(item => item.json)\n  .filter(j => j && j.title && j.type === 'story' && (j.score || 0) >= 40)\n  .map(j => ({\n    title: j.title,\n    url: j.url || `https://news.ycombinator.com/item?id=${j.id}`,\n    score: j.score || 0,\n    source: 'Hacker News'\n  }));\n\nconst ghData = $(\"Fetch GitHub AI Trending Repos\").first().json || {};\nconst ghItems = (ghData.items || [])\n  .filter(repo => !repo.fork && !repo.archived && repo.description)\n  .slice(0, 8)\n  .map(repo => ({\n    name: repo.full_name,\n    description: repo.description,\n    url: repo.html_url,\n    stars: repo.stargazers_count,\n    language: repo.language || 'General',\n    source: 'GitHub Trending'\n  }));\n\nconst hfRaw = $(\"Fetch Hugging Face Daily Papers\").all().map(i => i.json);\nconst hfItems = hfRaw.slice(0, 8).map(item => {\n  const paper = item.paper || {};\n  const pid = paper.id || item.id || '';\n  return {\n    title: item.title || paper.title || '',\n    summary: (item.summary || paper.summary || '').slice(0, 800),\n    url: pid ? `https://huggingface.co/papers/${pid}` : 'https://huggingface.co/papers',\n    source: 'Hugging Face Daily Papers'\n  };\n}).filter(p => p.title);\n\nreturn [{\n  json: {\n    hugging_face_papers: hfItems,\n    hacker_news_stories: hnItems,\n    github_candidates: ghItems\n  }\n}];"
+        "jsCode": "// Runs ONCE after Merge receives all 4 branches\nconst hnItems = $(\"Get Story Details\").all()\n  .map(item => item.json)\n  .filter(j => j && j.title && j.type === 'story' && (j.score || 0) >= 50 && !j.title.includes('[pdf]'))\n  .map(j => ({\n    title: j.title,\n    url: j.url || `https://news.ycombinator.com/item?id=${j.id}`,\n    score: j.score || 0,\n    source: 'Hacker News'\n  }));\n\nconst ghData = $(\"Fetch GitHub AI Trending Repos\").first().json || {};\nconst ghItems = (ghData.items || [])\n  .filter(repo => !repo.fork && !repo.archived && repo.description)\n  .slice(0, 8)\n  .map(repo => ({\n    name: repo.full_name,\n    description: repo.description,\n    url: repo.html_url,\n    stars: repo.stargazers_count,\n    language: repo.language || 'General',\n    source: 'GitHub Trending'\n  }));\n\nconst orRaw = ($(\"Fetch OpenRouter New Models\").first().json || {}).data || [];\nconst seenIds = new Set();\nconst shippedModels = [...orRaw]\n  .sort((a, b) => (b.created || 0) - (a.created || 0))\n  .filter(m => {\n    const id = (m.id || '').split(':')[0];\n    if (!id || id.startsWith('~') || seenIds.has(id)) return false;\n    seenIds.add(id);\n    return true;\n  })\n  .slice(0, 10)\n  .map(m => ({\n    title: m.name,\n    summary: (m.description || '').slice(0, 400),\n    url: `https://openrouter.ai/${m.id.split(':')[0]}`,\n    source: 'OpenRouter New Models'\n  }));\n\nconst techNews = $(\"Fetch Tech Giant AI News\").all()\n  .slice(0, 8)\n  .map(i => i.json)\n  .filter(n => n && n.title && n.link)\n  .map(n => ({\n    title: n.title,\n    summary: String(n.contentSnippet || n.content || '').slice(0, 350),\n    url: n.link,\n    source: 'Google AI Blog'\n  }));\n\nreturn [{\n  json: {\n    shipped_models: shippedModels,\n    tech_giant_news: techNews,\n    hacker_news_stories: hnItems,\n    github_candidates: ghItems\n  }\n}];"
       },
       "id": "6",
       "name": "Aggregate & Format Signals",
@@ -157,7 +170,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: 'You are a Principal AI & Distributed Systems Architect. STRICT RULES: NO MARKETING FLUFF (forbidden words: revolutionary, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, game-changer). ZERO TERMINAL COMMANDS. Select only Software/AI/Systems stories from input. Return ONLY valid JSON matching: { \"ai_news\": [ { \"headline\": \"title\", \"category\": \"AI/Systems\", \"what_happened\": \"2-sentence summary\", \"practical_use_case\": \"engineering impact\", \"url\": \"exact input url\" } ], \"system_design_deep_dive\": { \"topic\": \"Concept Name\", \"fundamental_bottleneck\": \"Bottleneck it solves\", \"mechanical_breakdown\": [\"Step 1\", \"Step 2\", \"Step 3\"], \"architectural_tradeoffs\": \"tradeoff analysis\", \"production_case_study\": \"real case study\" }, \"open_source_ai_repos\": [ { \"repo_name\": \"owner/repo\", \"description\": \"description\", \"purpose_and_value\": \"why adopt\", \"url\": \"exact input url\", \"language\": \"Python\" } ] } Provide 3 ai_news, 1 system_design_deep_dive, and 3 open_source_ai_repos.' }, { role: 'user', content: JSON.stringify($json) }], response_format: { type: 'json_object' }, temperature: 0.2 }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'system', content: 'You are a Principal AI & Distributed Systems Architect. STRICT RULES: NO MARKETING FLUFF (forbidden words: revolutionary, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, game-changer). NO DENSE ACADEMIC PAPER JARGON. Focus ai_news strictly on newly shipped AI models and practical AI product/engineering announcements from tech companies in 2-3 plain-English sentences. Return ONLY valid JSON matching: { \"ai_news\": [ { \"headline\": \"title\", \"category\": \"Shipped Model / Tech Giant Idea\", \"what_happened\": \"2-3 plain-English sentences\", \"practical_use_case\": \"developer use case\", \"url\": \"exact input url\" } ], \"system_design_deep_dive\": { \"topic\": \"Concept Name\", \"fundamental_bottleneck\": \"Bottleneck it solves\", \"mechanical_breakdown\": [\"Step 1\", \"Step 2\", \"Step 3\"], \"architectural_tradeoffs\": \"tradeoff analysis\", \"production_case_study\": \"real case study\" }, \"open_source_ai_repos\": [ { \"repo_name\": \"owner/repo\", \"description\": \"description\", \"purpose_and_value\": \"why adopt\", \"url\": \"exact input url\", \"language\": \"Python\" } ] } Provide 4 ai_news, 1 system_design_deep_dive, and 3 open_source_ai_repos.' }, { role: 'user', content: JSON.stringify($json) }], response_format: { type: 'json_object' }, temperature: 0.2 }) }}",
         "options": {
           "timeout": 30000
         }
@@ -226,7 +239,12 @@
             "index": 0
           },
           {
-            "node": "Fetch Hugging Face Daily Papers",
+            "node": "Fetch OpenRouter New Models",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Tech Giant AI News",
             "type": "main",
             "index": 0
           }
@@ -277,13 +295,24 @@
         ]
       ]
     },
-    "Fetch Hugging Face Daily Papers": {
+    "Fetch OpenRouter New Models": {
       "main": [
         [
           {
             "node": "Wait & Merge All Sources",
             "type": "main",
             "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch Tech Giant AI News": {
+      "main": [
+        [
+          {
+            "node": "Wait & Merge All Sources",
+            "type": "main",
+            "index": 3
           }
         ]
       ]

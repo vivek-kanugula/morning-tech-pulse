@@ -1,6 +1,6 @@
 # ⚡ Morning Tech Pulse: Autonomous Daily AI & System Design Agent
 
-> An autonomous cloud-native intelligence agent that crawls real-time developer signals across **Hugging Face**, **GitHub**, and **Hacker News**, distills technical breakthroughs with **Groq LPUs**, compiles a clean, book-grade **3-page executive PDF**, and delivers it straight to your inbox every morning at **$0 compute cost**.
+> An autonomous cloud-native intelligence agent that tracks **newly shipped AI models**, **tech-giant AI product ideas** (OpenAI, Google, DeepMind, Meta, NVIDIA, AWS, GitHub, Cloudflare), and **open-source developer tools**, distills them with **Groq LPUs**, compiles a clean **3-page executive PDF**, and delivers it straight to your inbox every morning at **$0 compute cost**.
 
 ---
 
@@ -20,7 +20,7 @@ Staying updated as a developer is exhausting. Most tech newsletters are either 2
 
 ```mermaid
 flowchart LR
-    Cron[External Cron Trigger / 07:47 AM IST] --> Ingest[Concurrent Ingestion Engine:\nHugging Face + GitHub + Hacker News]
+    Cron[External Cron Trigger / 07:47 AM IST] --> Ingest[Concurrent Ingestion Engine:\nOpenRouter/HF Models + Tech Giant Blogs + GitHub + HN]
     Ingest --> Groq[Groq LPU Synthesis:\nMulti-Model Failover + Zero-Slop Filter]
     Groq --> Engine[ReportLab PDF Engine:\nAdaptive 3-Page Executive PDF]
     Engine --> Dispatch[Gmail SMTP SSL Dispatcher:\nMinimalist Notification + PDF Attachment]
@@ -29,9 +29,9 @@ flowchart LR
 
 ---
 
-## 🧩 Visual n8n Workflow (11-Node Pipeline)
+## 🧩 Visual n8n Workflow (12-Node Pipeline)
 
-The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), a complete export of the visual drag-and-drop workflow (explicitly pinned to `Asia/Kolkata` timezone with a 3-way Merge barrier and inline HTML digest). You can import this single JSON file directly into any **n8n** instance (Desktop, Docker, or Cloud):
+The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), a complete export of the visual drag-and-drop workflow (explicitly pinned to `Asia/Kolkata` timezone with a 4-way Merge barrier and inline HTML digest). You can import this single JSON file directly into any **n8n** instance (Desktop, Docker, or Cloud):
 
 ![n8n Visual Workflow Canvas](assets/n8n_workflow_canvas.png)
 
@@ -39,21 +39,23 @@ The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), 
 flowchart TD
     N1[1. Schedule Trigger\n07:47 AM IST] --> N2[2. Fetch Hacker News Top IDs]
     N1 --> N3[3. Fetch GitHub Trending Repos]
-    N1 --> N10[4. Fetch HF Daily Papers]
-    N2 --> N4[5. Slice Top 8 Stories\nJavaScript Code Node]
-    N4 --> N5[6. Get Story Details\nHTTP Request]
-    N5 --> M[7. Wait & Merge All Sources\n3-Way Merge Node]
+    N1 --> N10[4. Fetch OpenRouter New Models]
+    N1 --> N12[5. Fetch Tech Giant AI News]
+    N2 --> N4[6. Slice Top 8 Stories\nJavaScript Code Node]
+    N4 --> N5[7. Get Story Details\nHTTP Request]
+    N5 --> M[8. Wait & Merge All Sources\n4-Way Merge Node]
     N3 --> M
     N10 --> M
-    M --> N6[8. Signal Aggregator\nMerges HN, GitHub & HF Streams]
-    N6 --> N7[9. Groq AI Synthesis\nZero-Slop Technical Filter]
-    N7 --> N8[10. Build Executive HTML Digest\nHTML Generator]
-    N8 --> N9[11. Gmail SMTP Node\nDispatches over SSL Port 465]
+    N12 --> M
+    M --> N6[9. Signal Aggregator\nMerges Models, Blogs, HN & GitHub]
+    N6 --> N7[10. Groq AI Synthesis\nZero-Slop Practical Filter]
+    N7 --> N8[11. Build Executive HTML Digest\nHTML Generator]
+    N8 --> N9[12. Gmail SMTP Node\nDispatches over SSL Port 465]
 ```
 
 ### Breakdown of the Pipeline:
 1. **Schedule / Cloud Trigger:** Fires daily at **07:47 AM IST (02:17 UTC)** via external `workflow_dispatch` / `repository_dispatch` (native GitHub Actions `schedule` is disabled to eliminate 3–22 hour queue lag, backed by a same-day IST idempotency guard in `delivered_history.json`).
-2. **Concurrent Signal Ingestion:** Queries Hugging Face Daily Papers (full 1,000-char abstract + real author/org attribution), active non-fork GitHub repositories (with anti-spam quality filtering), and Hacker News top engineering stories in parallel.
+2. **Concurrent Signal Ingestion:** Pulls newly shipped models (OpenRouter catalog + Hugging Face Trending base models), official AI & tech-giant feeds (OpenAI, Google AI, DeepMind, Meta Engineering, NVIDIA, AWS ML, GitHub, Cloudflare, Hugging Face, TechCrunch AI), active non-fork GitHub repositories, and Hacker News launches in parallel.
 3. **Deduplication & Anti-Repetition Engine:** Tracks canonical paper/article URLs, normalized titles, and fuzzy token overlap in `delivered_history.json` so topics, papers, and repos never repeat.
 4. **Resilient Groq AI Synthesis:** Calls `openai/gpt-oss-120b` with exponential retries, JSON-mode fallback, and failover to `qwen/qwen3.8-27b` / `openai/gpt-oss-20b`, grounding links and star counts against fetched API truth.
 5. **Adaptive ReportLab PDF Engine:** Escapes XML entities safely and enforces a strict 3-page layout with clickable source links on both Page 1 and Page 3.
@@ -67,9 +69,9 @@ Every morning, you receive an email with **`Morning_Tech_Pulse.pdf`** attached, 
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│ PAGE 1: DAILY AI BREAKTHROUGHS & LAB RELEASES                 │
-│ • Concrete technical releases from OpenAI, DeepMind, Meta, etc│
-│ • What was built, how it works in plain English, developer use│
+│ PAGE 1: NEW AI MODELS SHIPPED & TECH GIANT AI IDEAS           │
+│ • 5 crisp updates: newly launched models & company AI features│
+│ • What shipped, the practical idea & clickable source links   │
 ├───────────────────────────────────────────────────────────────┤
 │ PAGE 2: SYSTEM DESIGN MASTERCLASS (LEARNING TOPIC)            │
 │ • The real-world problem (why databases crash under load)     │

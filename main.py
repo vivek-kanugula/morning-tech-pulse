@@ -11,8 +11,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.application import MIMEApplication
-from email.utils import formatdate
+from email.utils import formatdate, parsedate_to_datetime
 from urllib.parse import urlparse, urlunparse, parse_qsl, urlencode
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape as xml_escape, quoteattr as xml_quoteattr
 
 import requests
@@ -50,8 +51,34 @@ NOISE_REPO_KEYWORDS = {
 NOISE_HN_KEYWORDS = {
     "pancreatic cancer", "cancer drug", "standardize parts", "toyota, nissan",
     "box office", "football", "nba ", "nfl ", "baseball", "senate ",
-    "election ", "forgotten videos", "recipe ",
+    "election ", "forgotten videos", "recipe ", "[pdf]",
 }
+
+NOISE_PR_KEYWORDS = {
+    "investing in san francisco", "honoring human rights", "farm bureau",
+    "availability report", "manufacturing needs you", "quarterly earnings",
+    "antitrust", "lawsuit", "settlement", "creative coding from algoraves",
+    "scholarship", "policymakers",
+}
+
+HF_MODEL_CLONE_KEYWORDS = {
+    "gguf", "awq", "gptq", "fp8", "mlx-", "unsloth", "bartowski",
+    "lmstudio-community", "uncensored", "obliterated", "exl2", "lora",
+    "-strata", "-basalt", "abliterated", "quant",
+}
+
+TECH_GIANT_FEEDS = [
+    ("OpenAI", "https://openai.com/news/rss.xml"),
+    ("Google AI", "https://blog.google/technology/ai/rss/"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+    ("Meta Engineering", "https://engineering.fb.com/feed/"),
+    ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
+    ("NVIDIA", "https://blogs.nvidia.com/feed/"),
+    ("AWS Machine Learning", "https://aws.amazon.com/blogs/machine-learning/feed/"),
+    ("GitHub", "https://github.blog/feed/"),
+    ("Cloudflare", "https://blog.cloudflare.com/rss/"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+]
 
 STOPWORDS = {
     "the", "a", "an", "for", "with", "and", "or", "in", "on", "of", "to",
@@ -699,34 +726,196 @@ def is_quality_repo(repo: dict) -> bool:
 
 
 def is_tech_hn_story(title: str, score: int) -> bool:
-    """Keep high-signal engineering/CS stories and filter out unrelated general news."""
-    if not title or score < 40:
+    """Keep high-signal engineering/company launches and filter out academic PDFs or unrelated news."""
+    if not title or score < 50:
         return False
     lower = title.lower()
     return not any(kw in lower for kw in NOISE_HN_KEYWORDS)
 
 
-def _format_hf_attribution(item: dict, paper_obj: dict) -> str:
-    """Extract real organization or lead authors from Hugging Face paper metadata."""
-    org = (item.get("organization") or {}).get("name") or (paper_obj.get("organization") or {}).get("name")
-    if org:
-        return str(org).strip()
-    authors = [a.get("name", "").strip() for a in paper_obj.get("authors", []) if a.get("name")]
-    if authors:
-        if len(authors) == 1:
-            return authors[0]
-        return f"{authors[0]}, {authors[1]} et al."
-    return "Hugging Face Daily Papers"
+def _strip_html(raw_text: str) -> str:
+    """Convert RSS HTML snippets or markdown links to clean single-line plain text."""
+    if not raw_text:
+        return ""
+    text = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", str(raw_text))
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    return " ".join(text.split())
+
+
+def is_base_hf_model(model_obj: dict, local_now: datetime.datetime) -> bool:
+    """Keep original, popular, recently shipped Hugging Face base models and skip quant/fine-tune clones."""
+    mid = (model_obj.get("id") or "").strip()
+    if not mid or "/" not in mid:
+        return False
+    lower_id = mid.lower()
+    if any(kw in lower_id for kw in HF_MODEL_CLONE_KEYWORDS):
+        return False
+    if model_obj.get("likes", 0) < 250:
+        return False
+    created_raw = model_obj.get("createdAt") or ""
+    if created_raw:
+        try:
+            created_dt = datetime.datetime.fromisoformat(created_raw.replace("Z", "+00:00"))
+            age_days = (local_now.astimezone(datetime.timezone.utc) - created_dt).days
+            if age_days > 45:
+                return False
+        except ValueError:
+            pass
+    return True
+
+
+def parse_openrouter_models(
+    models_data: list[dict],
+    history: dict,
+    local_now: datetime.datetime,
+    max_age_days: int = 30,
+) -> list[dict]:
+    """Parse newly shipped frontier & open-weight models from OpenRouter catalog."""
+    now_utc = local_now.astimezone(datetime.timezone.utc)
+    sorted_models = sorted(models_data, key=lambda m: m.get("created", 0), reverse=True)
+    seen_base_ids = set()
+    results = []
+
+    for m in sorted_models:
+        raw_id = (m.get("id") or "").strip()
+        if not raw_id or raw_id.startswith("~"):
+            continue
+        base_id = raw_id.split(":", 1)[0].lower()
+        if base_id in seen_base_ids:
+            continue
+
+        created_ts = m.get("created", 0)
+        if created_ts:
+            created_dt = datetime.datetime.fromtimestamp(created_ts, tz=datetime.timezone.utc)
+            if (now_utc - created_dt).days > max_age_days:
+                continue
+            release_str = created_dt.strftime("%Y-%m-%d")
+        else:
+            release_str = ""
+
+        seen_base_ids.add(base_id)
+        name = (m.get("name") or raw_id).strip()
+        clean_name = re.sub(r"\s*\((?:free|tee)\)\s*$", "", name, flags=re.IGNORECASE).strip()
+        company = clean_name.split(":", 1)[0].strip() if ":" in clean_name else base_id.split("/", 1)[0].title()
+        title = clean_name.split(":", 1)[1].strip() if ":" in clean_name else clean_name
+        url = f"https://openrouter.ai/{base_id}"
+        full_title = f"{company} ships {title}" if company.lower() not in title.lower() else title
+        desc = _strip_html(m.get("description") or "")
+
+        if not desc or is_duplicate_breakthrough(full_title, url, history):
+            continue
+
+        results.append({
+            "title": full_title,
+            "summary": desc[:480],
+            "source_org": company,
+            "url": url,
+            "release_date": release_str,
+            "kind": "shipped_model",
+        })
+        if len(results) >= 12:
+            break
+    return results
+
+
+def _parse_feed_datetime(date_str: str) -> datetime.datetime | None:
+    """Parse RFC-2822 RSS dates or ISO-8601 Atom dates into UTC-aware datetime."""
+    if not date_str:
+        return None
+    raw = date_str.strip()
+    try:
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        pass
+    try:
+        dt = datetime.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt.astimezone(datetime.timezone.utc)
+    except Exception:
+        return None
+
+
+def parse_rss_feed(
+    xml_bytes: bytes,
+    source_name: str,
+    history: dict,
+    local_now: datetime.datetime,
+    max_age_days: int = 14,
+) -> list[dict]:
+    """Parse RSS 2.0 or Atom feed into clean, recent tech-giant news candidates."""
+    results = []
+    now_utc = local_now.astimezone(datetime.timezone.utc)
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return results
+
+    atom_ns = "{http://www.w3.org/2005/Atom}"
+    content_ns = "{http://purl.org/rss/1.0/modules/content/}"
+    items = root.findall(".//item") or root.findall(f".//{atom_ns}entry")
+
+    for it in items[:10]:
+        title = _strip_html(it.findtext("title") or it.findtext(f"{atom_ns}title") or "")
+        if not title:
+            continue
+        lower_title = title.lower()
+        if any(kw in lower_title for kw in NOISE_PR_KEYWORDS):
+            continue
+
+        date_raw = (
+            it.findtext("pubDate")
+            or it.findtext(f"{atom_ns}updated")
+            or it.findtext(f"{atom_ns}published")
+            or ""
+        )
+        pub_dt = _parse_feed_datetime(date_raw)
+        if pub_dt is not None and (now_utc - pub_dt).days > max_age_days:
+            continue
+
+        link = (it.findtext("link") or "").strip()
+        if not link:
+            link_el = it.find(f"{atom_ns}link")
+            if link_el is not None:
+                link = (link_el.attrib.get("href") or "").strip()
+        if not link or is_duplicate_breakthrough(title, link, history):
+            continue
+
+        raw_desc = (
+            it.findtext("description")
+            or it.findtext(f"{atom_ns}summary")
+            or it.findtext(f"{content_ns}encoded")
+            or it.findtext(f"{atom_ns}content")
+            or ""
+        )
+        clean_desc = _strip_html(raw_desc)
+        if not clean_desc:
+            clean_desc = f"Official {source_name} announcement: {title}."
+
+        results.append({
+            "title": title,
+            "summary": clean_desc[:480],
+            "source_org": source_name,
+            "url": link,
+            "release_date": pub_dt.strftime("%Y-%m-%d") if pub_dt else "",
+            "kind": "tech_giant_news",
+        })
+    return results
 
 
 def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None):
     """
     Concurrently ingest fresh, high-signal technical items from:
-    1. Hugging Face Daily Papers (full abstract up to 1000 chars + real author/org attribution)
-    2. GitHub Search API (active, non-fork, quality-filtered repos across varied topics/pages)
-    3. Hacker News Top Stories (parallel item fetches with engineering relevance filter)
+    1. Shipped AI Models (OpenRouter newly released catalog + Hugging Face Trending base models)
+    2. Official AI & Tech Giant Blogs (OpenAI, Google AI, DeepMind, Meta, NVIDIA, AWS, GitHub, Cloudflare, HF, TechCrunch AI)
+    3. GitHub Search API (active, non-fork, quality-filtered developer repos)
+    4. Hacker News Top Stories (breaking tech & product launches)
     """
-    print("📡 [1/4] Concurrently ingesting signals from Hugging Face, GitHub & Hacker News...")
+    print("📡 [1/4] Concurrently ingesting shipped AI models, tech giant updates, GitHub & HN...")
     local_now = local_now or get_local_now()
     today_date = local_now.date()
     session = build_http_session()
@@ -755,29 +944,58 @@ def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None)
     ]
     selected_queries = random.sample(search_queries, min(4, len(search_queries)))
 
-    def fetch_hf():
-        papers = []
+    def fetch_shipped_models():
+        models = []
+        seen_tokens = []
         try:
-            resp = session.get("https://huggingface.co/api/daily_papers", timeout=10)
-            if resp.status_code == 200:
-                for item in resp.json()[:15]:
-                    paper_obj = item.get("paper", {})
-                    title = (item.get("title") or paper_obj.get("title") or "").strip()
-                    summary = (item.get("summary") or paper_obj.get("summary") or "").strip()
-                    paper_id = paper_obj.get("id") or item.get("id") or ""
-                    url = f"https://huggingface.co/papers/{paper_id}" if paper_id else "https://huggingface.co/papers"
-                    if title and not is_duplicate_breakthrough(title, url, history):
-                        papers.append({
-                            "title": title,
-                            "summary": summary[:1000],
-                            "source_org": _format_hf_attribution(item, paper_obj),
-                            "url": url,
-                            "github_repo": paper_obj.get("githubRepo") or "",
-                            "upvotes": paper_obj.get("upvotes", 0),
-                        })
+            or_resp = session.get("https://openrouter.ai/api/v1/models", timeout=10)
+            if or_resp.status_code == 200:
+                parsed_or = parse_openrouter_models(or_resp.json().get("data", []), history, local_now)
+                for item in parsed_or:
+                    models.append(item)
+                    seen_tokens.append(tokenize_meaningful(item["title"]))
         except Exception as e:
-            print(f"⚠️ Warning: Hugging Face fetch failed: {e}")
-        return papers
+            print(f"⚠️ Warning: OpenRouter models fetch failed: {e}")
+
+        try:
+            hf_resp = session.get("https://huggingface.co/api/models?sort=trendingScore&limit=30", timeout=10)
+            if hf_resp.status_code == 200:
+                for m in hf_resp.json():
+                    if not is_base_hf_model(m, local_now):
+                        continue
+                    mid = m["id"]
+                    org, model_name = mid.split("/", 1)
+                    title = f"{org} releases {model_name}"
+                    url = f"https://huggingface.co/{mid}"
+                    if is_duplicate_breakthrough(title, url, history):
+                        continue
+                    m_tokens = tokenize_meaningful(model_name)
+                    if any(len(m_tokens & prev) >= 2 for prev in seen_tokens if m_tokens):
+                        continue
+                    tag = (m.get("pipeline_tag") or "multimodal/LLM").replace("-", " ")
+                    models.append({
+                        "title": title,
+                        "summary": f"Newly trending open-weight {tag} model from {org} on Hugging Face ({m.get('likes', 0):,} likes).",
+                        "source_org": org,
+                        "url": url,
+                        "release_date": (m.get("createdAt") or "")[:10],
+                        "kind": "shipped_model",
+                    })
+                    seen_tokens.append(m_tokens)
+                    if len(models) >= 16:
+                        break
+        except Exception as e:
+            print(f"⚠️ Warning: Hugging Face models fetch failed: {e}")
+        return models
+
+    def fetch_single_feed(source_name: str, feed_url: str):
+        try:
+            resp = session.get(feed_url, timeout=8, headers={"User-Agent": "MorningTechPulse/5.0"})
+            if resp.status_code == 200:
+                return parse_rss_feed(resp.content, source_name, history, local_now)
+        except Exception as e:
+            print(f"⚠️ Warning: Feed fetch failed for {source_name}: {e}")
+        return []
 
     def fetch_gh_query(q: str, page: int = 1):
         items = []
@@ -817,7 +1035,8 @@ def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None)
                                 "title": title,
                                 "url": url,
                                 "score": score,
-                                "source_org": "Hacker News Engineering",
+                                "source_org": "Hacker News",
+                                "kind": "hn_launch",
                             })
                     except Exception:
                         continue
@@ -826,13 +1045,18 @@ def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None)
             print(f"⚠️ Warning: Hacker News fetch failed: {e}")
         return stories
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        hf_future = pool.submit(fetch_hf)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        models_future = pool.submit(fetch_shipped_models)
         hn_future = pool.submit(fetch_hn)
+        feed_futures = [pool.submit(fetch_single_feed, name, u) for name, u in TECH_GIANT_FEEDS]
         gh_futures = [pool.submit(fetch_gh_query, q, random.choice([1, 1, 2])) for q in selected_queries]
 
-        hf_papers = hf_future.result()
+        shipped_models = models_future.result()
         hn_stories = hn_future.result()
+        tech_giant_news = []
+        for f in feed_futures:
+            tech_giant_news.extend(f.result())
+        tech_giant_news.sort(key=lambda x: x.get("release_date", ""), reverse=True)
         raw_repo_batches = [f.result() for f in gh_futures]
 
     github_repos = []
@@ -879,10 +1103,10 @@ def fetch_raw_signals(history: dict, local_now: datetime.datetime | None = None)
                 })
 
     print(
-        f"✅ Ingested: {len(hf_papers)} fresh HF papers, "
-        f"{len(github_repos)} quality GitHub repos, {len(hn_stories)} fresh tech HN stories."
+        f"✅ Ingested: {len(shipped_models)} shipped AI models, {len(tech_giant_news)} tech-giant updates, "
+        f"{len(github_repos)} quality GitHub repos, {len(hn_stories)} fresh HN stories."
     )
-    return hf_papers, github_repos, hn_stories
+    return shipped_models, tech_giant_news, github_repos, hn_stories
 
 
 def select_system_design_topic(history: dict) -> dict:
@@ -996,20 +1220,21 @@ def validate_llm_schema(parsed: dict) -> None:
 
 def reconcile_digest_with_sources(
     data: dict,
-    hf_papers: list[dict],
+    shipped_models: list[dict],
+    tech_giant_news: list[dict],
     github_repos: list[dict],
     hn_stories: list[dict],
     today_topic: dict,
 ) -> dict:
     """Validate LLM JSON structure and ground URLs/metrics against authoritative fetched sources."""
-    all_signals = hf_papers + hn_stories
+    all_signals = shipped_models + tech_giant_news + hn_stories
     raw_breakthroughs = data.get("breakthroughs")
     if not isinstance(raw_breakthroughs, list):
         raw_breakthroughs = []
 
     validated_breakthroughs = []
     used_urls = set()
-    for b in raw_breakthroughs[:4]:
+    for b in raw_breakthroughs[:5]:
         if not isinstance(b, dict):
             continue
         headline = str(b.get("headline", "")).strip()
@@ -1019,7 +1244,7 @@ def reconcile_digest_with_sources(
         matched = _match_source_signal(b, all_signals)
         url = (matched.get("url") if matched else None) or str(b.get("url", "")).strip()
         source_title = matched.get("title", headline) if matched else headline
-        company = str(b.get("company") or (matched.get("source_org") if matched else "") or "Research Community").strip()
+        company = str(b.get("company") or (matched.get("source_org") if matched else "") or "AI & Tech").strip()
         if url:
             used_urls.add(extract_canonical_id(url))
         validated_breakthroughs.append({
@@ -1030,18 +1255,18 @@ def reconcile_digest_with_sources(
             "source_title": source_title,
         })
 
-    # Pad breakthroughs from verified signals if LLM returned fewer than 4
+    # Pad up to 5 crisp items from verified shipped models & tech-giant news
     for sig in all_signals:
-        if len(validated_breakthroughs) >= 4:
+        if len(validated_breakthroughs) >= 5:
             break
         canon = extract_canonical_id(sig.get("url", ""))
         if canon and canon in used_urls:
             continue
-        raw_summary = sig.get("summary") or f"Trending engineering discussion on Hacker News with {sig.get('score', 0)} points."
+        raw_summary = sig.get("summary") or f"Trending industry update on Hacker News ({sig.get('score', 0)} points)."
         validated_breakthroughs.append({
             "headline": sig["title"],
-            "company": sig.get("source_org", "Research Community"),
-            "content": _trim_at_sentence(raw_summary, max_len=650),
+            "company": sig.get("source_org", "AI & Tech"),
+            "content": _trim_at_sentence(raw_summary, max_len=420),
             "url": sig.get("url", ""),
             "source_title": sig["title"],
         })
@@ -1100,21 +1325,28 @@ def reconcile_digest_with_sources(
             })
 
     return {
-        "breakthroughs": validated_breakthroughs[:4],
+        "breakthroughs": validated_breakthroughs[:5],
         "system_design": validated_sd,
         "developer_repos": validated_repos[:5],
     }
 
 
-def build_fallback_digest(hf_papers, github_repos, hn_stories, today_topic) -> dict:
+def build_fallback_digest(shipped_models, tech_giant_news, github_repos, hn_stories, today_topic) -> dict:
     """Deterministic fallback digest when all LLM endpoints are unreachable."""
     print("⚠️ All LLM curation attempts failed; using deterministic source-grounded fallback.")
-    return reconcile_digest_with_sources({}, hf_papers, github_repos, hn_stories, today_topic)
+    return reconcile_digest_with_sources({}, shipped_models, tech_giant_news, github_repos, hn_stories, today_topic)
 
 
-def curate_with_groq(hf_papers, github_repos, hn_stories, today_topic, local_now: datetime.datetime | None = None):
+def curate_with_groq(
+    shipped_models,
+    tech_giant_news,
+    github_repos,
+    hn_stories,
+    today_topic,
+    local_now: datetime.datetime | None = None,
+):
     """
-    Synthesize high-density technical digest using Groq LPU with retries,
+    Synthesize concise, high-signal 3-page briefing using Groq LPU with retries,
     JSON-mode fallback, and multi-model failover.
     """
     print("🧠 [2/4] Synthesizing technical briefing via Groq LPU (Zero-Slop Standard)...")
@@ -1125,23 +1357,23 @@ def curate_with_groq(hf_papers, github_repos, hn_stories, today_topic, local_now
     client = Groq(api_key=api_key, timeout=45.0)
     local_now = local_now or get_local_now()
 
-    system_prompt = f"""You are a Principal Software Architect compiling a high-quality, beginner-friendly 3-page daily briefing for software developers and computer science freshers.
+    system_prompt = f"""You are a Principal Software Architect compiling a crisp, readable 3-page morning tech digest for software engineers and CS freshers.
 
 STRICT EDITORIAL RULES:
 1. FORBIDDEN WORDS: revolutionary, game-changer, delve, tapestry, testament, unleash, foster, pivotal, paramount, realm, in today's fast-paced, cutting-edge, elevate, seamlessly.
-2. ZERO STALE HALLUCINATIONS & STRICT DOMAIN FILTER IN BREAKTHROUGHS:
-   - You MUST extract the 4 breakthroughs EXCLUSIVELY from the provided 'hugging_face_papers' and 'hacker_news_stories' in the user prompt.
-   - ONLY choose items relevant to Software Engineering, AI/ML, Systems, Security, or Computer Science (never medical, pharma, or automotive industry news).
-   - For each item, copy the exact `url` from the chosen input signal into the `url` field, and use the provided `source_org` attribution (do NOT invent fictional lab names).
-   - State ONLY metrics or percentages explicitly present in the provided input summary; never fabricate benchmark numbers.
-   - Write a rich 5-6 sentence paragraph in plain English explaining what was built, how it works under the hood, and its practical software engineering benefit.
+2. PAGE 1 FOCUS — NEWLY SHIPPED MODELS & TECH GIANT AI IDEAS (NO ACADEMIC PAPER DEPTH!):
+   - Pick EXACTLY 5 items EXCLUSIVELY from `shipped_models`, `tech_giant_news`, and `hacker_news_stories` in the user prompt.
+   - Target a balanced mix: 2-3 newly shipped AI models (from `shipped_models`, e.g., Google, Meta, Qwen, Amazon, MiniMax, Cohere, OpenAI, Anthropic) AND 2-3 new product features, agent architectures, or AI engineering ideas from major tech companies (`tech_giant_news` / `hacker_news_stories`).
+   - KEEP IT CRISP AND PRACTICAL (NOT ACADEMIC): Write **3 clean, accessible sentences (~45-65 words)** per item explaining: (1) what the company shipped or announced, (2) what the new capability or idea does in plain English, and (3) how developers or teams can use it.
+   - STRICTLY FORBIDDEN: Do NOT include dense academic research-paper jargon (no AUROC, R^2, FLOPs, ablation math, or theoretical proofs), and NEVER select charity, policy, or generic corporate PR posts.
+   - Copy the exact `url` from the chosen input signal and use the real `source_org` attribution.
 3. MANDATORY SYSTEM DESIGN TOPIC FOR TODAY ({today_topic['category']}):
-   - You MUST base today's entire Page 2 masterclass on: '{today_topic["topic"]}'.
+   - Base today's entire Page 2 masterclass on: '{today_topic["topic"]}'.
    - Core focus: {today_topic["focus"]}.
    - Production case study: {today_topic["case_study"]}.
    - If LLD, cover class structures, design patterns, thread safety, and data structures. If HLD, cover distributed components, caching, consensus, and scaling.
 4. STANDOUT DEVELOPER REPOSITORIES:
-   - You MUST pick 5 repositories EXCLUSIVELY from the provided 'github_trending' candidates.
+   - Pick 5 engineering/developer-tooling/AI-infra repositories EXCLUSIVELY from `github_trending`.
    - Use their exact repository `name`, `stars`, `language`, and `url`.
 5. ZERO TERMINAL COMMANDS: Do NOT include CLI commands, bash snippets, or code installation blocks.
 
@@ -1149,10 +1381,10 @@ Return a valid JSON object matching this exact schema:
 {{
   "breakthroughs": [
     {{
-      "headline": "Clear factual headline of paper or engineering release",
-      "company": "Exact source_org / author attribution from input",
+      "headline": "Crisp factual headline of the shipped model or company AI idea",
+      "company": "Exact source_org / company name from input",
       "url": "Exact URL from input candidate",
-      "content": "Detailed 5-6 sentence plain-English technical summary."
+      "content": "3 crisp plain-English sentences (~45-65 words) covering what shipped, the core idea, and practical developer use."
     }}
   ],
   "system_design": {{
@@ -1176,12 +1408,13 @@ Return a valid JSON object matching this exact schema:
   ]
 }}
 
-Provide exactly 4 `breakthroughs`, 1 `system_design`, and 5 `developer_repos`."""
+Provide exactly 5 `breakthroughs`, 1 `system_design`, and 5 `developer_repos`."""
 
     user_content = json.dumps({
-        "hugging_face_papers": hf_papers[:8],
+        "shipped_models": shipped_models[:10],
+        "tech_giant_news": tech_giant_news[:12],
+        "hacker_news_stories": hn_stories[:8],
         "github_trending": github_repos[:14],
-        "hacker_news_stories": hn_stories[:10],
     })
     user_message = (
         f"Here are today's live ingested signals for {local_now.strftime('%d %B %Y')}:\n"
@@ -1210,7 +1443,7 @@ Provide exactly 4 `breakthroughs`, 1 `system_design`, and 5 `developer_repos`.""
                 parsed = extract_json_from_llm(raw_content)
                 validate_llm_schema(parsed)
                 reconciled = reconcile_digest_with_sources(
-                    parsed, hf_papers, github_repos, hn_stories, today_topic
+                    parsed, shipped_models, tech_giant_news, github_repos, hn_stories, today_topic
                 )
                 print(f"✅ Technical curation completed via {model_name} (attempt {attempt}).")
                 return reconciled
@@ -1230,7 +1463,7 @@ Provide exactly 4 `breakthroughs`, 1 `system_design`, and 5 `developer_repos`.""
                 time.sleep(wait_sec)
 
     print(f"⚠️ Groq curation exhausted all models (last error: {last_error}).")
-    return build_fallback_digest(hf_papers, github_repos, hn_stories, today_topic)
+    return build_fallback_digest(shipped_models, tech_giant_news, github_repos, hn_stories, today_topic)
 
 
 class _PageCountTracker:
@@ -1336,16 +1569,16 @@ def _build_pdf_once(
 
     story = []
 
-    # PAGE 1: LATEST BREAKTHROUGHS & INNOVATIONS
+    # PAGE 1: NEWLY SHIPPED AI MODELS & TECH GIANT IDEAS
     story.append(Paragraph("<b>MORNING TECH PULSE</b>", main_title))
-    story.append(Paragraph(safe_pdf_text(today_str), date_meta))
+    story.append(Paragraph(safe_pdf_text(f"New AI Models & Tech Giant Ideas  |  {today_str}"), date_meta))
     story.append(Spacer(1, density["spacer"]))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0f172a"), spaceBefore=2, spaceAfter=8))
 
-    breakthroughs = digest_data.get("breakthroughs", [])[:4]
+    breakthroughs = digest_data.get("breakthroughs", [])[:5]
     for idx, item in enumerate(breakthroughs):
-        headline = safe_pdf_text(item.get("headline", "AI Innovation"))
-        company = safe_pdf_text(item.get("company", "Research Community"))
+        headline = safe_pdf_text(item.get("headline", "AI Release"))
+        company = safe_pdf_text(item.get("company", "AI & Tech"))
         content = safe_pdf_text(item.get("content", ""))
         url = (item.get("url") or "").strip()
 
@@ -1443,11 +1676,11 @@ def generate_pdf(
             "body_size": 8.9,
             "body_leading": 12.9,
             "body_after": 2.5,
-            "p1_body_size": 9.4,
-            "p1_body_leading": 13.8,
-            "p1_body_after": 3,
-            "p1_gap": 6,
-            "p1_rule_after": 7,
+            "p1_body_size": 9.1,
+            "p1_body_leading": 13.2,
+            "p1_body_after": 2.0,
+            "p1_gap": 4.0,
+            "p1_rule_after": 5.0,
             "spacer": 4,
             "rule_after": 5,
         },
@@ -1564,7 +1797,7 @@ def dispatch_via_email(
         </p>
         <div style="background-color: #f1f5f9; border-left: 3px solid #0284c7; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: #334155; border-radius: 0 4px 4px 0;">
           📄 <strong>Attached:</strong> <code>Morning_Tech_Pulse.pdf</code> (3-Page Executive PDF)<br/>
-          • <strong>Page 1:</strong> Daily AI Breakthroughs ({esc_headline}...)<br/>
+          • <strong>Page 1:</strong> New AI Models &amp; Tech Giant Ideas ({esc_headline}...)<br/>
           • <strong>Page 2:</strong> {esc_topic}<br/>
           • <strong>Page 3:</strong> Standout Developer Repositories Across Full Tech Stack
         </div>
@@ -1634,11 +1867,11 @@ def main(argv=None):
     # 2. Select undelivered System Design topic
     today_topic = select_system_design_topic(history)
 
-    # 3. Concurrently ingest fresh live signals with quality & anti-repetition filters
-    hf_papers, github_repos, hn_stories = fetch_raw_signals(history, local_now=local_now)
+    # 3. Concurrently ingest shipped models, tech giant updates, GitHub & HN
+    shipped_models, tech_giant_news, github_repos, hn_stories = fetch_raw_signals(history, local_now=local_now)
 
     # 4. Curate zero-slop briefing via Groq with multi-model resilience
-    digest_data = curate_with_groq(hf_papers, github_repos, hn_stories, today_topic, local_now=local_now)
+    digest_data = curate_with_groq(shipped_models, tech_giant_news, github_repos, hn_stories, today_topic, local_now=local_now)
 
     # 5. Compile verified strictly 3-page PDF
     pdf_path = generate_pdf(digest_data, output_filename=args.output, local_now=local_now)
