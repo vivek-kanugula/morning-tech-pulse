@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-10",
+  "last_delivered_date": "2026-12-11",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -38,7 +38,8 @@
     "HLD: Designing a Distributed URL Shortener (TinyURL / Bitly) at Scale",
     "HLD: Designing Read-Your-Own-Writes Consistency under Asynchronous Replication Lag",
     "LLD: Online Shopping Cart & Discount Coupon Engine with Decorator Pattern",
-    "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)"
+    "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)",
+    "LLD: Notification Dispatcher with Priority Channels & Template Engine"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -229,7 +230,12 @@
     "lightpanda-io/browser",
     "triton-lang/triton",
     "acmesh-official/acme.sh",
-    "siyuan-note/siyuan"
+    "siyuan-note/siyuan",
+    "akka/akka-core",
+    "encoredev/encore",
+    "dotnet/orleans",
+    "hatchet-dev/hatchet",
+    "SeleniumHQ/docker-selenium"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -252,7 +258,6 @@
     "Squoosh Bench: Evaluating UX\u20111 on 318 Historical Website A/B Tests",
     "In Situ Training of Optical Neural Networks by Coding Agents",
     "Online Mistake Detection in Instruction\u2011Conditioned Procedural Video",
-    "AURA: Audio\u2011driven Streaming Avatar",
     "Exploited Before It Was Fixed? Vulnerability Timelines from Open, Machine-Readable Evidence",
     "Moving Generality from Model to Modeler: LLM Agents for PHM on a Deployment\u2011Style Benchmark",
     "StereoVLM: Binocular Vision\u2011Language Models for Metric 3D Spatial Reasoning",
@@ -305,7 +310,6 @@
     "Revisiting LLMs as Context Engineers",
     "Optimizing Rustc's next trait solver",
     "Elephant in the Server Room: >50% of WordPress Sites Run PHP That's EOL by Jan",
-    "So Many Ways to Multiply 3\u00d73 Matrices: A Large Dataset of Rank\u201123 Schemes",
     "Pretrained Tabular Features and the Measurement of Financial Proximity",
     "Post\u2011Quantum Encryption Adoption",
     "If you want failover to work well, use it often",
@@ -360,7 +364,6 @@
     "StereoViT: Stereo Vision Transformer for Robust Robot Manipulation",
     "BLIP-3D: Fully Open Recipe and Data for Unified Text-to-3D and Image-to-3D Generation",
     "AutoformBench: A Lean Formalization Benchmark for Advanced Mathematics",
-    "Making open\u2011source models reliable research assistants for mathematicians",
     "BLIP-Live-Jev Introduces a Dedicated Response Decision Controller for Proactive Video Assistants",
     "Level of Detail (LoD) Attention Offers Resolution\u2011Based Sparse Computation",
     "Security Flaw Allows Unprivileged Users to Hijack TCP Ports on Linux Kernels Since 4.11",
@@ -380,7 +383,22 @@
     "Agent\u2011Driven Quantization Recipes Cut LLM Serving Costs",
     "Calibration\u2011Free Visual\u2011Inertial Odometry Works with Any Camera Lens",
     "Theta Model Learns Directly from Neural Network Weights",
-    "Cisco Email Gateway Vulnerability Allows Unauthenticated Remote Code Execution"
+    "Cisco Email Gateway Vulnerability Allows Unauthenticated Remote Code Execution",
+    "Google ships Gemini Nano Banana 3",
+    "Google ships Nano Banana 3",
+    "Meta ships Muse Ember 1.1",
+    "MiniMax launches M4 multimodal reasoning model",
+    "MiniMax M4",
+    "Google AI updates SynthID Detector with C2PA support",
+    "New updates to SynthID Detector",
+    "Google Search Live adds visual response cards for voice queries",
+    "Search Live adds new visual responses for your voice conversations."
   ],
-  "delivered_urls": []
+  "delivered_urls": [
+    "https://openrouter.ai/google/gemini-nano-banana-3",
+    "https://openrouter.ai/meta/muse-ember-1.1",
+    "https://openrouter.ai/minimax/minimax-m4",
+    "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+    "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live/"
+  ]
 }
