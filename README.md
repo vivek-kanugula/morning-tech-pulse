@@ -6,6 +6,8 @@
 
 ## 💡 Why Morning Tech Pulse?
 
+<div align="justify">
+
 Staying updated as a developer is exhausting. Most tech newsletters are either 20-page walls of corporate marketing hype or dense academic research papers loaded with mathematical jargon that nobody has time to read before their morning standup.
 
 **Morning Tech Pulse** was built to solve information overload:
@@ -13,6 +15,8 @@ Staying updated as a developer is exhausting. Most tech newsletters are either 2
 * **Beginner-Friendly & Intuitive:** Complex distributed systems (like distributed caching, rate limiting, and LSM trees) are explained using intuitive, memorable real-world analogies (like restaurant waiters and water buckets).
 * **High-Signal 3-Page PDF:** Content is strictly organized across 3 dedicated pages with book-grade justified alignment, pure white editorial layout, and zero clutter.
 * **100% Free & Automated ($0):** Runs entirely on free GitHub Actions CI/CD compute, free Groq LPU inference, and native Gmail SMTP with zero server hosting bills.
+
+</div>
 
 ---
 
@@ -57,7 +61,11 @@ sequenceDiagram
 
 ## 🧩 Visual n8n Workflow (12-Node Pipeline)
 
+<div align="justify">
+
 The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), a complete export of the visual drag-and-drop workflow (explicitly pinned to `Asia/Kolkata` timezone with a 4-way Merge barrier and inline HTML digest). You can import this single JSON file directly into any **n8n** instance (Desktop, Docker, or Cloud):
+
+</div>
 
 ![n8n Visual Workflow Canvas](assets/n8n_workflow_canvas.png)
 
@@ -80,12 +88,17 @@ flowchart TD
 ```
 
 ### Breakdown of the Pipeline:
+
+<div align="justify">
+
 1. **Schedule / Cloud Trigger:** Fires daily at **07:47 AM IST (02:17 UTC)** via external `workflow_dispatch` / `repository_dispatch` (native GitHub Actions `schedule` is disabled to eliminate 3–22 hour queue lag, backed by a same-day IST idempotency guard in `delivered_history.json`).
 2. **Concurrent Signal Ingestion:** Pulls newly shipped models (OpenRouter catalog + Hugging Face Trending base models), official AI & tech-giant feeds (OpenAI, Google AI, DeepMind, Meta Engineering, NVIDIA, AWS ML, GitHub, Cloudflare, Hugging Face, TechCrunch AI), active non-fork GitHub repositories, and Hacker News launches in parallel.
 3. **Deduplication & Anti-Repetition Engine:** Tracks canonical paper/article URLs, normalized titles, and fuzzy token overlap in `delivered_history.json` so topics, papers, and repos never repeat.
 4. **Resilient Groq AI Synthesis:** Calls `openai/gpt-oss-120b` with exponential retries, JSON-mode fallback, and failover to `qwen/qwen3.8-27b` / `openai/gpt-oss-20b`, grounding links and star counts against fetched API truth.
 5. **Adaptive ReportLab PDF Engine:** Escapes XML entities safely and enforces a strict 3-page layout with clickable source links on both Page 1 and Page 3.
 6. **Gmail SMTP Node:** Authenticates via a 16-character Google App Password and dispatches securely over SSL (`smtp.gmail.com:465`) with retry protection.
+
+</div>
 
 ---
 
