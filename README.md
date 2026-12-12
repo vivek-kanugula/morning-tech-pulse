@@ -20,11 +20,37 @@ Staying updated as a developer is exhausting. Most tech newsletters are either 2
 
 ```mermaid
 flowchart LR
-    Cron[External Cron Trigger / 07:47 AM IST] --> Ingest[Concurrent Ingestion Engine:\nOpenRouter/HF Models + Tech Giant Blogs + GitHub + HN]
-    Ingest --> Groq[Groq LPU Synthesis:\nMulti-Model Failover + Zero-Slop Filter]
-    Groq --> Engine[ReportLab PDF Engine:\nAdaptive 3-Page Executive PDF]
-    Engine --> Dispatch[Gmail SMTP SSL Dispatcher:\nMinimalist Notification + PDF Attachment]
-    Dispatch --> Inbox[📥 Your Inbox:\nFresh 3-Page PDF at 07:47 AM IST Daily]
+    Cron["External Cron Trigger / 07:47 AM IST"] --> Ingest["Concurrent Ingestion Engine: OpenRouter, HF Models, Tech Blogs, GitHub & HN"]
+    Ingest --> Groq["Groq LPU Synthesis: Multi-Model Failover + Zero-Slop Filter"]
+    Groq --> Engine["ReportLab PDF Engine: Adaptive 3-Page Executive PDF"]
+    Engine --> Dispatch["Gmail SMTP SSL Dispatcher: Notification + PDF Attachment"]
+    Dispatch --> Inbox["Inbox Delivery: Fresh 3-Page PDF at 07:47 AM IST Daily"]
+```
+
+### Runtime Execution Sequence (UML Sequence Diagram)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Cron as External Cron / Workflow Dispatch
+    participant Guard as delivered_history.json Guard
+    participant Feeds as Concurrent Feed Fetchers
+    participant LLM as Groq LPU Failover Router
+    participant PDF as ReportLab 3-Page Renderer
+    participant SMTP as Gmail SMTP SSL (465)
+
+    Cron->>Guard: Check same-day IST run guard
+    par Parallel Signal Ingestion
+        Feeds->>Feeds: Fetch OpenRouter + Hugging Face Trending models
+        Feeds->>Feeds: Fetch Tech-Giant AI RSS/Atom + GitHub + HN
+    end
+    Feeds->>Guard: Deduplicate URLs, normalized titles & fuzzy overlap
+    Feeds->>LLM: Synthesize structured briefing via openai/gpt-oss-120b
+    opt Rate limit or schema error
+        LLM->>LLM: Failover to qwen/qwen3.8-27b or openai/gpt-oss-20b
+    end
+    LLM->>PDF: Compile strict 3-page editorial PDF with clickable links
+    PDF->>SMTP: Dispatch Morning_Tech_Pulse.pdf over SSL port 465
 ```
 
 ---
@@ -37,20 +63,20 @@ The repository includes [daily_tech_pulse_n8n.json](daily_tech_pulse_n8n.json), 
 
 ```mermaid
 flowchart TD
-    N1[1. Schedule Trigger\n07:47 AM IST] --> N2[2. Fetch Hacker News Top IDs]
-    N1 --> N3[3. Fetch GitHub Trending Repos]
-    N1 --> N10[4. Fetch OpenRouter New Models]
-    N1 --> N12[5. Fetch Tech Giant AI News]
-    N2 --> N4[6. Slice Top 8 Stories\nJavaScript Code Node]
-    N4 --> N5[7. Get Story Details\nHTTP Request]
-    N5 --> M[8. Wait & Merge All Sources\n4-Way Merge Node]
+    N1["1. Schedule Trigger (07:47 AM IST)"] --> N2["2. Fetch Hacker News Top IDs"]
+    N1 --> N3["3. Fetch GitHub Trending Repos"]
+    N1 --> N10["4. Fetch OpenRouter New Models"]
+    N1 --> N12["5. Fetch Tech Giant AI News"]
+    N2 --> N4["6. Slice Top 8 Stories (Code Node)"]
+    N4 --> N5["7. Get Story Details (HTTP Request)"]
+    N5 --> M["8. Wait & Merge All Sources (4-Way Merge)"]
     N3 --> M
     N10 --> M
     N12 --> M
-    M --> N6[9. Signal Aggregator\nMerges Models, Blogs, HN & GitHub]
-    N6 --> N7[10. Groq AI Synthesis\nZero-Slop Practical Filter]
-    N7 --> N8[11. Build Executive HTML Digest\nHTML Generator]
-    N8 --> N9[12. Gmail SMTP Node\nDispatches over SSL Port 465]
+    M --> N6["9. Signal Aggregator"]
+    N6 --> N7["10. Groq AI Synthesis (Zero-Slop Filter)"]
+    N7 --> N8["11. Build Executive HTML Digest"]
+    N8 --> N9["12. Gmail SMTP Node (SSL Port 465)"]
 ```
 
 ### Breakdown of the Pipeline:
@@ -169,6 +195,10 @@ The script will ingest live signals, compile `Morning_Tech_Pulse.pdf`, and deliv
 
 ---
 
-## 📜 License
+## Author
+
+Built by **Vivek Kanugula** — [GitHub](https://github.com/vivek-kanugula) · [LinkedIn](https://linkedin.com/in/vivek-kanugula) · [Portfolio](https://portfolio.vivekstack.dev)
+
+## License
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for more information. Built with curiosity and passion for clean, readable systems engineering.
