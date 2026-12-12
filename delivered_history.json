@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-11",
+  "last_delivered_date": "2026-12-12",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -39,7 +39,8 @@
     "HLD: Designing Read-Your-Own-Writes Consistency under Asynchronous Replication Lag",
     "LLD: Online Shopping Cart & Discount Coupon Engine with Decorator Pattern",
     "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)",
-    "LLD: Notification Dispatcher with Priority Channels & Template Engine"
+    "LLD: Notification Dispatcher with Priority Channels & Template Engine",
+    "LLD: Vending Machine with State Pattern & Coin Inventory Calculator"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -235,7 +236,12 @@
     "encoredev/encore",
     "dotnet/orleans",
     "hatchet-dev/hatchet",
-    "SeleniumHQ/docker-selenium"
+    "SeleniumHQ/docker-selenium",
+    "karanpratapsingh/system-design",
+    "apache/dubbo",
+    "spacedriveapp/spacedrive",
+    "dapr/dapr",
+    "temporalio/temporal"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -392,13 +398,27 @@
     "Google AI updates SynthID Detector with C2PA support",
     "New updates to SynthID Detector",
     "Google Search Live adds visual response cards for voice queries",
-    "Search Live adds new visual responses for your voice conversations."
+    "Search Live adds new visual responses for your voice conversations.",
+    "OpenAI ships GPT-6.3 Astra",
+    "Alibaba's Qwen releases Qwen4\u201135B\u2011A3B",
+    "Qwen4 35B A3B",
+    "Amazon launches Ergo agentic reasoning model",
+    "Amazon Ergo",
+    "Anthropic introduces Claude Managed Agents on Amazon Bedrock",
+    "Introducing Claude Managed Agents for Amazon Bedrock (preview)",
+    "DeepMind unveils CANOS\u2011PST and CANOS\u2011Switch for grid congestion relief",
+    "Easing power grid congestion"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
     "https://openrouter.ai/meta/muse-ember-1.1",
     "https://openrouter.ai/minimax/minimax-m4",
     "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
-    "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live/"
+    "https://blog.google/products-and-platforms/products/search/search-live-visual-responses-gemini-4-live/",
+    "https://openrouter.ai/openai/gpt-6.3-astra",
+    "https://openrouter.ai/qwen/qwen4-35b-a3b",
+    "https://openrouter.ai/amazon/ergo-1.0",
+    "https://aws.amazon.com/blogs/machine-learning/introducing-claude-managed-agents-for-amazon-bedrock-preview/",
+    "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/"
   ]
 }
