@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-12",
+  "last_delivered_date": "2026-12-13",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -40,7 +40,8 @@
     "LLD: Online Shopping Cart & Discount Coupon Engine with Decorator Pattern",
     "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)",
     "LLD: Notification Dispatcher with Priority Channels & Template Engine",
-    "LLD: Vending Machine with State Pattern & Coin Inventory Calculator"
+    "LLD: Vending Machine with State Pattern & Coin Inventory Calculator",
+    "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -241,7 +242,12 @@
     "apache/dubbo",
     "spacedriveapp/spacedrive",
     "dapr/dapr",
-    "temporalio/temporal"
+    "temporalio/temporal",
+    "continuedev/continue",
+    "refinedev/refine",
+    "surrealdb/surrealdb",
+    "jackwener/OpenCLI",
+    "DevToys-app/DevToys"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -407,7 +413,17 @@
     "Anthropic introduces Claude Managed Agents on Amazon Bedrock",
     "Introducing Claude Managed Agents for Amazon Bedrock (preview)",
     "DeepMind unveils CANOS\u2011PST and CANOS\u2011Switch for grid congestion relief",
-    "Easing power grid congestion"
+    "Easing power grid congestion",
+    "Recursive launches Flint 1.1, a coding\u2011focused Mixture\u2011of\u2011Experts model",
+    "Recursive ships Flint 1.1",
+    "Z.ai releases GLM\u20115.4 with native vision and Loop Transformer",
+    "Z.ai ships GLM 5.4",
+    "StepFun ships Step\u202f5, a 27\u202fB active\u2011parameter agentic model",
+    "StepFun ships Step 5",
+    "Hugging Face details Swarms, Solos, Messageboards, and Artifactory for collaborative AI",
+    "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+    "Cloudflare open\u2011sources Infire, a Rust inference engine with RDMA prefill",
+    "Open-sourcing Infire: Lessons from building an inference engine in Rust"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -419,6 +435,11 @@
     "https://openrouter.ai/qwen/qwen4-35b-a3b",
     "https://openrouter.ai/amazon/ergo-1.0",
     "https://aws.amazon.com/blogs/machine-learning/introducing-claude-managed-agents-for-amazon-bedrock-preview/",
-    "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/"
+    "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+    "https://openrouter.ai/recursive/flint-v1.1",
+    "https://openrouter.ai/z-ai/glm-5.4",
+    "https://openrouter.ai/stepfun/step-5",
+    "https://huggingface.co/blog/training-swarms-part-2",
+    "https://blog.cloudflare.com/open-sourcing-infire/"
   ]
 }
