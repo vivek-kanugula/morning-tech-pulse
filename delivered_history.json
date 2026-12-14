@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-13",
+  "last_delivered_date": "2026-12-14",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -41,7 +41,8 @@
     "HLD: Designing an E-Commerce Flash Sale System (High Concurrency Inventory)",
     "LLD: Notification Dispatcher with Priority Channels & Template Engine",
     "LLD: Vending Machine with State Pattern & Coin Inventory Calculator",
-    "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)"
+    "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)",
+    "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -247,7 +248,12 @@
     "refinedev/refine",
     "surrealdb/surrealdb",
     "jackwener/OpenCLI",
-    "DevToys-app/DevToys"
+    "DevToys-app/DevToys",
+    "zhayujie/CowAgent",
+    "LibreChat-AI/LibreChat",
+    "langchain-ai/langgraph",
+    "tinyhumansai/openhuman",
+    "VectifyAI/PageIndex"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -423,7 +429,17 @@
     "Hugging Face details Swarms, Solos, Messageboards, and Artifactory for collaborative AI",
     "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
     "Cloudflare open\u2011sources Infire, a Rust inference engine with RDMA prefill",
-    "Open-sourcing Infire: Lessons from building an inference engine in Rust"
+    "Open-sourcing Infire: Lessons from building an inference engine in Rust",
+    "Google launches Gemini 4 Neon for coding and agentic work",
+    "Google ships Gemini 4 Neon",
+    "ScaleDown ships Toolcall, a constrained decoding model for tool orchestration",
+    "ScaleDown ships Toolcall",
+    "OpenAI unveils GPT\u20116.3 Astra, the new flagship for heavy workloads",
+    "Introducing GPT\u20116.3 Astra",
+    "Hugging Face adds petabyte\u2011scale streaming copy from Amazon S3 to HF Buckets",
+    "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
+    "Cloudflare rolls out automatic post\u2011quantum cryptography upgrade for domains",
+    "Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -440,6 +456,11 @@
     "https://openrouter.ai/z-ai/glm-5.4",
     "https://openrouter.ai/stepfun/step-5",
     "https://huggingface.co/blog/training-swarms-part-2",
-    "https://blog.cloudflare.com/open-sourcing-infire/"
+    "https://blog.cloudflare.com/open-sourcing-infire/",
+    "https://openrouter.ai/google/gemini-4-neon",
+    "https://openrouter.ai/scaledown/toolcall",
+    "https://openai.com/index/introducing-gpt-6-3-astra",
+    "https://huggingface.co/blog/hf-s3ream",
+    "https://blog.cloudflare.com/pq-your-domain/"
   ]
 }
