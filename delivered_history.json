@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-14",
+  "last_delivered_date": "2026-12-15",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -42,7 +42,8 @@
     "LLD: Notification Dispatcher with Priority Channels & Template Engine",
     "LLD: Vending Machine with State Pattern & Coin Inventory Calculator",
     "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)",
-    "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)"
+    "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)",
+    "LLD: In-Memory Cache with LRU Eviction & Concurrency Control"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -253,7 +254,12 @@
     "LibreChat-AI/LibreChat",
     "langchain-ai/langgraph",
     "tinyhumansai/openhuman",
-    "VectifyAI/PageIndex"
+    "VectifyAI/PageIndex",
+    "apache/zookeeper",
+    "cadence-workflow/cadence",
+    "wrong-nebula/sculta",
+    "DefinitelyTyped/DefinitelyTyped",
+    "Fractal-Compute-Orchestrations/FractalWorkspace"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -439,7 +445,17 @@
     "Hugging Face adds petabyte\u2011scale streaming copy from Amazon S3 to HF Buckets",
     "Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets",
     "Cloudflare rolls out automatic post\u2011quantum cryptography upgrade for domains",
-    "Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography"
+    "Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography",
+    "DeepSeek releases V4.1 Flash 1214 for parallel tool\u2011calling agents",
+    "DeepSeek V4.1 Flash 1214",
+    "OpenAI ships GPT\u20116.2 Sol Pro with high\u2011quality reasoning mode",
+    "OpenAI ships GPT-6.2 Sol Pro",
+    "inclusionAI launches LingSante\u202f3.1\u202fAir\u202fVL for medical vision\u2011language tasks",
+    "inclusionAI ships LingSante 3.1 Air VL",
+    "OpenAI unveils Skydive: real\u2011time Mac control through ChatGPT",
+    "Meet Skydive",
+    "Hugging Face announces Programmatic Inference for self\u2011verifying model calls",
+    "Programmatic Inference: Compiling Requests into Self-Verifying Programs"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -461,6 +477,11 @@
     "https://openrouter.ai/scaledown/toolcall",
     "https://openai.com/index/introducing-gpt-6-3-astra",
     "https://huggingface.co/blog/hf-s3ream",
-    "https://blog.cloudflare.com/pq-your-domain/"
+    "https://blog.cloudflare.com/pq-your-domain/",
+    "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
+    "https://openrouter.ai/openai/gpt-6.2-sol-pro",
+    "https://openrouter.ai/inclusionai/lingsante-3.1-air-vl",
+    "https://openai.com/index/meet-skydive",
+    "https://huggingface.co/blog/ibm-research/programmatic-inference"
   ]
 }
