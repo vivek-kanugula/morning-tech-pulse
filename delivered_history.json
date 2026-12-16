@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-15",
+  "last_delivered_date": "2026-12-16",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -43,7 +43,8 @@
     "LLD: Vending Machine with State Pattern & Coin Inventory Calculator",
     "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)",
     "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)",
-    "LLD: In-Memory Cache with LRU Eviction & Concurrency Control"
+    "LLD: In-Memory Cache with LRU Eviction & Concurrency Control",
+    "LLD: Restaurant Table Reservation System with Conflict Detection"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -259,7 +260,12 @@
     "cadence-workflow/cadence",
     "wrong-nebula/sculta",
     "DefinitelyTyped/DefinitelyTyped",
-    "Fractal-Compute-Orchestrations/FractalWorkspace"
+    "Fractal-Compute-Orchestrations/FractalWorkspace",
+    "storytold/artcraft",
+    "FuelLabs/fuels-rs",
+    "cjpais/Handy",
+    "h4ckf0r0day/obscura",
+    "nushell/nushell"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -455,7 +461,12 @@
     "OpenAI unveils Skydive: real\u2011time Mac control through ChatGPT",
     "Meet Skydive",
     "Hugging Face announces Programmatic Inference for self\u2011verifying model calls",
-    "Programmatic Inference: Compiling Requests into Self-Verifying Programs"
+    "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
+    "Google ships Lyria 4",
+    "MagicPath ships Juice 1",
+    "Qwen3.8 Flash Next",
+    "inclusionAI ships Ling 3.2 Air",
+    "Upstage ships Solar Mini 4.5"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -482,6 +493,11 @@
     "https://openrouter.ai/openai/gpt-6.2-sol-pro",
     "https://openrouter.ai/inclusionai/lingsante-3.1-air-vl",
     "https://openai.com/index/meet-skydive",
-    "https://huggingface.co/blog/ibm-research/programmatic-inference"
+    "https://huggingface.co/blog/ibm-research/programmatic-inference",
+    "https://openrouter.ai/google/lyria-4",
+    "https://openrouter.ai/juice/juice-1",
+    "https://openrouter.ai/qwen/qwen3.8-flash-next",
+    "https://openrouter.ai/inclusionai/ling-3.2-air",
+    "https://openrouter.ai/upstage/solar-mini-4-5"
   ]
 }
