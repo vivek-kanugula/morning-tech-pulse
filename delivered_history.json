@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-16",
+  "last_delivered_date": "2026-12-17",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -44,7 +44,8 @@
     "HLD: Designing an E-Commerce Payment Processing Gateway (Stripe)",
     "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)",
     "LLD: In-Memory Cache with LRU Eviction & Concurrency Control",
-    "LLD: Restaurant Table Reservation System with Conflict Detection"
+    "LLD: Restaurant Table Reservation System with Conflict Detection",
+    "HLD: Designing Microservices vs Modular Monolith & Domain Decomposition (DDD)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -265,7 +266,12 @@
     "FuelLabs/fuels-rs",
     "cjpais/Handy",
     "h4ckf0r0day/obscura",
-    "nushell/nushell"
+    "nushell/nushell",
+    "virgiliojr94/book-to-skill",
+    "ItzCrazyKns/Vane",
+    "agentscope-ai/QwenPaw",
+    "CloakHQ/CloakBrowser",
+    "Infisical/infisical"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -466,7 +472,13 @@
     "MagicPath ships Juice 1",
     "Qwen3.8 Flash Next",
     "inclusionAI ships Ling 3.2 Air",
-    "Upstage ships Solar Mini 4.5"
+    "Upstage ships Solar Mini 4.5",
+    "Xiaomi ships MiMo-V2.6-Flash-MOPD",
+    "Mistral ships Pixtral Large 2502",
+    "Qwen releases Qwen4 Max",
+    "Qwen4 Max",
+    "A Framework for Anonymizing Unstructured Data",
+    "Build agentic customer research workflows with AWS Quick and Listen Labs"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -498,6 +510,11 @@
     "https://openrouter.ai/juice/juice-1",
     "https://openrouter.ai/qwen/qwen3.8-flash-next",
     "https://openrouter.ai/inclusionai/ling-3.2-air",
-    "https://openrouter.ai/upstage/solar-mini-4-5"
+    "https://openrouter.ai/upstage/solar-mini-4-5",
+    "https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd",
+    "https://openrouter.ai/mistralai/pixtral-large-2502",
+    "https://openrouter.ai/qwen/qwen4-max",
+    "https://engineering.fb.com/2026/12/16/security/a-framework-for-anonymizing-unstructured-data/",
+    "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/"
   ]
 }
