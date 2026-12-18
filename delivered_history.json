@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-17",
+  "last_delivered_date": "2026-12-18",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -45,7 +45,8 @@
     "HLD: Designing a Vector Similarity Search Engine for Generative AI (RAG)",
     "LLD: In-Memory Cache with LRU Eviction & Concurrency Control",
     "LLD: Restaurant Table Reservation System with Conflict Detection",
-    "HLD: Designing Microservices vs Modular Monolith & Domain Decomposition (DDD)"
+    "HLD: Designing Microservices vs Modular Monolith & Domain Decomposition (DDD)",
+    "HLD: Designing WebSockets vs Server-Sent Events vs Long-Polling for Real-Time State"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -271,7 +272,12 @@
     "ItzCrazyKns/Vane",
     "agentscope-ai/QwenPaw",
     "CloakHQ/CloakBrowser",
-    "Infisical/infisical"
+    "Infisical/infisical",
+    "microsoft/qlib",
+    "HKUDS/nanobot",
+    "pandas-dev/pandas",
+    "apache/airflow",
+    "DioxusLabs/dioxus"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -478,7 +484,14 @@
     "Qwen releases Qwen4 Max",
     "Qwen4 Max",
     "A Framework for Anonymizing Unstructured Data",
-    "Build agentic customer research workflows with AWS Quick and Listen Labs"
+    "Build agentic customer research workflows with AWS Quick and Listen Labs",
+    "Mistral 5 Flash",
+    "Mistral 5 Nano",
+    "Upstage ships Solar Pro 4 Contributor",
+    "Fine\u2011Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents",
+    "Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents",
+    "Adding segmentation and text\u2011free pointing to vLLM for Molmo 3",
+    "Adding segmentation and text-free pointing to vLLM for Molmo 3"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -515,6 +528,11 @@
     "https://openrouter.ai/mistralai/pixtral-large-2502",
     "https://openrouter.ai/qwen/qwen4-max",
     "https://engineering.fb.com/2026/12/16/security/a-framework-for-anonymizing-unstructured-data/",
-    "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/"
+    "https://aws.amazon.com/blogs/machine-learning/build-agentic-customer-research-workflows-with-aws-quick-and-listen-labs/",
+    "https://openrouter.ai/mistralai/mistral-5-flash",
+    "https://openrouter.ai/mistralai/mistral-5-nano",
+    "https://openrouter.ai/upstage/solar-pro-4-contributor",
+    "https://huggingface.co/blog/nvidia/nemotron-decide-handoff",
+    "https://huggingface.co/blog/allenai/molmo3-vllm"
   ]
 }
