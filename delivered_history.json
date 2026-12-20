@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-19",
+  "last_delivered_date": "2026-12-20",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -47,7 +47,8 @@
     "LLD: Restaurant Table Reservation System with Conflict Detection",
     "HLD: Designing Microservices vs Modular Monolith & Domain Decomposition (DDD)",
     "HLD: Designing WebSockets vs Server-Sent Events vs Long-Polling for Real-Time State",
-    "LLD: Snake and Ladder Board Game Engine using Strategy & State Patterns"
+    "LLD: Snake and Ladder Board Game Engine using Strategy & State Patterns",
+    "HLD: Designing a Distributed Caching Architecture & Invalidation Waves"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -283,7 +284,12 @@
     "ionic-team/ionic-framework",
     "typeorm/typeorm",
     "anthropics/claude-plugins-official",
-    "exo-explore/exo"
+    "exo-explore/exo",
+    "GyulyVGC/sniffnet",
+    "parcel-bundler/parcel",
+    "tldraw/tldraw",
+    "gogs/gogs",
+    "huihut/interview"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -507,7 +513,12 @@
     "OpenAI launches Intelligent UI framework for ChatGPT",
     "How we built Intelligent UI in ChatGPT",
     "OpenAI speeds inference on custom Etched silicon",
-    "From better models to faster inference with Etched"
+    "From better models to faster inference with Etched",
+    "Prime Intellect ships INTELLECT-4",
+    "RadixArk ships DaisyRose 27B",
+    "mistralai releases NemoChonk-Nano-95B-A7B-Preview",
+    "meta-models releases Muse-Glimmer-1.5-30B",
+    "ACE-Music releases ACE-Music-V1-Flash"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -554,6 +565,11 @@
     "https://openrouter.ai/thinkingmachines/inkling-2-mini",
     "https://openai.com/index/introducing-gpt-live-1-2",
     "https://openai.com/index/how-we-built-intelligent-ui",
-    "https://openai.com/index/faster-inference-with-etched"
+    "https://openai.com/index/faster-inference-with-etched",
+    "https://openrouter.ai/prime-intellect/intellect-4",
+    "https://openrouter.ai/radixark/daisyrose-27b",
+    "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+    "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash"
   ]
 }
