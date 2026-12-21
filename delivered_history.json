@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-20",
+  "last_delivered_date": "2026-12-21",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -48,7 +48,8 @@
     "HLD: Designing Microservices vs Modular Monolith & Domain Decomposition (DDD)",
     "HLD: Designing WebSockets vs Server-Sent Events vs Long-Polling for Real-Time State",
     "LLD: Snake and Ladder Board Game Engine using Strategy & State Patterns",
-    "HLD: Designing a Distributed Caching Architecture & Invalidation Waves"
+    "HLD: Designing a Distributed Caching Architecture & Invalidation Waves",
+    "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -289,7 +290,12 @@
     "parcel-bundler/parcel",
     "tldraw/tldraw",
     "gogs/gogs",
-    "huihut/interview"
+    "huihut/interview",
+    "bmad-code-org/BMAD-METHOD",
+    "run-llama/llama_index",
+    "conductor-oss/conductor",
+    "nats-io/nats-server",
+    "ashishps1/awesome-system-design-resources"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -518,7 +524,17 @@
     "RadixArk ships DaisyRose 27B",
     "mistralai releases NemoChonk-Nano-95B-A7B-Preview",
     "meta-models releases Muse-Glimmer-1.5-30B",
-    "ACE-Music releases ACE-Music-V1-Flash"
+    "ACE-Music releases ACE-Music-V1-Flash",
+    "MistralAI launches NemoChonk\u2011Flash\u2011422B\u2011A24B model",
+    "mistralai releases NemoChonk-Flash-422B-A24B-Preview",
+    "Apple releases FLiTo for image\u2011to\u20113D conversion",
+    "apple releases FLiTo",
+    "Nvidia unveils Nemotron\u2011Labs\u2011Cascade\u20113\u201130B\u2011A3B text generator",
+    "nvidia releases Nemotron-Labs-Cascade-3-30B-A3B",
+    "OpenAI\u2019s Qodo speeds code review by 1.5\u00d7 with half the token usage",
+    "Qodo reviews code 1.5x as fast with 50% fewer tokens",
+    "Google AI\u2019s 2026 year\u2011in\u2011review showcases new agentic workflow tools",
+    "Google\u2019s 2026 year in review: Research breakthroughs for the agentic era"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -570,6 +586,11 @@
     "https://openrouter.ai/radixark/daisyrose-27b",
     "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
     "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
-    "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash"
+    "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+    "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "https://huggingface.co/apple/FLiTo",
+    "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+    "https://openai.com/business/customer-stories/qodo",
+    "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/"
   ]
 }
