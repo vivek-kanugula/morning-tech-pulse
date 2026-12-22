@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-21",
+  "last_delivered_date": "2026-12-22",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -49,7 +49,8 @@
     "HLD: Designing WebSockets vs Server-Sent Events vs Long-Polling for Real-Time State",
     "LLD: Snake and Ladder Board Game Engine using Strategy & State Patterns",
     "HLD: Designing a Distributed Caching Architecture & Invalidation Waves",
-    "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento"
+    "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento",
+    "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -295,7 +296,12 @@
     "run-llama/llama_index",
     "conductor-oss/conductor",
     "nats-io/nats-server",
-    "ashishps1/awesome-system-design-resources"
+    "ashishps1/awesome-system-design-resources",
+    "VoltAgent/claude-code-skills",
+    "mukul975/Anthropic-Cybersecurity-Skills",
+    "vxcontrol/pentagi",
+    "topoteretes/cognee",
+    "decolua/9router"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -534,7 +540,14 @@
     "OpenAI\u2019s Qodo speeds code review by 1.5\u00d7 with half the token usage",
     "Qodo reviews code 1.5x as fast with 50% fewer tokens",
     "Google AI\u2019s 2026 year\u2011in\u2011review showcases new agentic workflow tools",
-    "Google\u2019s 2026 year in review: Research breakthroughs for the agentic era"
+    "Google\u2019s 2026 year in review: Research breakthroughs for the agentic era",
+    "Anthropic ships Claude Opus 5.6",
+    "Anthropic ships Claude Sonnet 5.6",
+    "Subquadratic ships SubQ Savant 1.5",
+    "OpenAI launches Voyager program",
+    "Introducing OpenAI Voyager",
+    "AWS adds LLM judge calibration in Bedrock AgentCore",
+    "Calibrate LLM judges with human experts using dataset generation in Amazon Bedrock AgentCore evaluation"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -591,6 +604,11 @@
     "https://huggingface.co/apple/FLiTo",
     "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
     "https://openai.com/business/customer-stories/qodo",
-    "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/"
+    "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+    "https://openrouter.ai/anthropic/claude-opus-5.6",
+    "https://openrouter.ai/anthropic/claude-sonnet-5.6",
+    "https://openrouter.ai/subquadratic/subq-savant-1.5",
+    "https://openai.com/index/voyager",
+    "https://aws.amazon.com/blogs/machine-learning/calibrate-llm-judges-with-human-experts-using-dataset-generation-in-amazon-bedrock-agentcore-evaluation/"
   ]
 }
