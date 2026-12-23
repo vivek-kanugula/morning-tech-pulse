@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-22",
+  "last_delivered_date": "2026-12-23",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -50,7 +50,8 @@
     "LLD: Snake and Ladder Board Game Engine using Strategy & State Patterns",
     "HLD: Designing a Distributed Caching Architecture & Invalidation Waves",
     "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento",
-    "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication"
+    "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication",
+    "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -301,7 +302,12 @@
     "mukul975/Anthropic-Cybersecurity-Skills",
     "vxcontrol/pentagi",
     "topoteretes/cognee",
-    "decolua/9router"
+    "decolua/9router",
+    "chenglou/pretext",
+    "cypress-io/cypress",
+    "calcom/cal.diy",
+    "TanStack/query",
+    "slidevjs/slidev"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -547,7 +553,13 @@
     "OpenAI launches Voyager program",
     "Introducing OpenAI Voyager",
     "AWS adds LLM judge calibration in Bedrock AgentCore",
-    "Calibrate LLM judges with human experts using dataset generation in Amazon Bedrock AgentCore evaluation"
+    "Calibrate LLM judges with human experts using dataset generation in Amazon Bedrock AgentCore evaluation",
+    "LoyalAI releases loyal-6gb",
+    "GeneralReasoning releases Relic-Y2K-20B-Chat",
+    "Bringing real-time security oversight to AI agents",
+    "Zuora closes the agent optimization loop with Amazon Bedrock AgentCore",
+    "Zuora closes the agent optimization loop: Turning production traces for agentic RL with Amazon Bedrock AgentCore and Amazon SageMaker AI",
+    "Build a self-correcting Text-to-SQL agent with semantic caching on Amazon Bedrock"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -609,6 +621,11 @@
     "https://openrouter.ai/anthropic/claude-sonnet-5.6",
     "https://openrouter.ai/subquadratic/subq-savant-1.5",
     "https://openai.com/index/voyager",
-    "https://aws.amazon.com/blogs/machine-learning/calibrate-llm-judges-with-human-experts-using-dataset-generation-in-amazon-bedrock-agentcore-evaluation/"
+    "https://aws.amazon.com/blogs/machine-learning/calibrate-llm-judges-with-human-experts-using-dataset-generation-in-amazon-bedrock-agentcore-evaluation/",
+    "https://huggingface.co/LoyalAI/loyal-6gb",
+    "https://huggingface.co/GeneralReasoning/Relic-Y2K-20B-Chat",
+    "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+    "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+    "https://aws.amazon.com/blogs/machine-learning/build-a-self-correcting-text-to-sql-agent-with-semantic-caching-on-amazon-bedrock/"
   ]
 }
