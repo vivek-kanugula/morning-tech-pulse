@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-23",
+  "last_delivered_date": "2026-12-24",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -51,7 +51,8 @@
     "HLD: Designing a Distributed Caching Architecture & Invalidation Waves",
     "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento",
     "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication",
-    "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation"
+    "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation",
+    "HLD: Designing Service Mesh & Envoy Sidecar Data Planes"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -307,7 +308,12 @@
     "cypress-io/cypress",
     "calcom/cal.diy",
     "TanStack/query",
-    "slidevjs/slidev"
+    "slidevjs/slidev",
+    "walidboulanouar/freefall",
+    "Koimsurai/Arke",
+    "tiann/iDroid",
+    "koalaman/shellcheck",
+    "juicedata/juicefs"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -559,7 +565,17 @@
     "Bringing real-time security oversight to AI agents",
     "Zuora closes the agent optimization loop with Amazon Bedrock AgentCore",
     "Zuora closes the agent optimization loop: Turning production traces for agentic RL with Amazon Bedrock AgentCore and Amazon SageMaker AI",
-    "Build a self-correcting Text-to-SQL agent with semantic caching on Amazon Bedrock"
+    "Build a self-correcting Text-to-SQL agent with semantic caching on Amazon Bedrock",
+    "zai-org launches GLM-5.4, a new open-weight text generator",
+    "zai-org releases GLM-5.4",
+    "HuggingFaceSwarms ships SmolSwarm-9B, a compact text generator",
+    "HuggingFaceSwarms releases SmolSwarm-9B",
+    "DataifyResearch releases Minimax\u2011h3_Singularity_V3, an image\u2011to\u2011video generator",
+    "DataifyResearch releases Minimax-h3_Singularity_V3",
+    "AWS adds third\u2011party guardrails to Amazon Bedrock AgentCore",
+    "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore",
+    "Cloudflare details TEPD disaggregation for scaling multimodal LLMs",
+    "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -626,6 +642,11 @@
     "https://huggingface.co/GeneralReasoning/Relic-Y2K-20B-Chat",
     "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
     "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
-    "https://aws.amazon.com/blogs/machine-learning/build-a-self-correcting-text-to-sql-agent-with-semantic-caching-on-amazon-bedrock/"
+    "https://aws.amazon.com/blogs/machine-learning/build-a-self-correcting-text-to-sql-agent-with-semantic-caching-on-amazon-bedrock/",
+    "https://huggingface.co/zai-org/GLM-5.4",
+    "https://huggingface.co/HuggingFaceSwarms/SmolSwarm-9B",
+    "https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3",
+    "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/",
+    "https://blog.cloudflare.com/tepd-disaggregation/"
   ]
 }
