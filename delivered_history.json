@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-24",
+  "last_delivered_date": "2026-12-25",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -52,7 +52,8 @@
     "LLD: Text Editor Undo/Redo Engine with Command Pattern & Memento",
     "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication",
     "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation",
-    "HLD: Designing Service Mesh & Envoy Sidecar Data Planes"
+    "HLD: Designing Service Mesh & Envoy Sidecar Data Planes",
+    "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -313,7 +314,12 @@
     "Koimsurai/Arke",
     "tiann/iDroid",
     "koalaman/shellcheck",
-    "juicedata/juicefs"
+    "juicedata/juicefs",
+    "linshenkx/prompt-optimizer",
+    "can1357/oh-my-pi",
+    "sgl-project/sglang",
+    "Tencent/WeKnora",
+    "freeCodeCamp/devdocs"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -575,7 +581,17 @@
     "AWS adds third\u2011party guardrails to Amazon Bedrock AgentCore",
     "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore",
     "Cloudflare details TEPD disaggregation for scaling multimodal LLMs",
-    "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation"
+    "Beyond prefill-decode: scaling open-weight multimodal LLMs with TEPD disaggregation",
+    "Tencent launches Hy4.1 Flash multimodal model",
+    "Tencent ships Hy4.1 flash",
+    "Meta (facebook) unveils ActionMeshV2 for image\u2011to\u20113D conversion",
+    "facebook releases ActionMeshV2",
+    "Things adds native ChatGPT and Claude support",
+    "Popular to-do app Things now works with ChatGPT and Claude",
+    "HPE deploys AI\u2011driven multicloud cost manager on AWS Quick",
+    "How Hewlett Packard Enterprise (HPE) built multicloud financial management with AWS Quick",
+    "OpenAI previews AI\u2011powered animation workflow",
+    "Animating worlds"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -647,6 +663,11 @@
     "https://huggingface.co/HuggingFaceSwarms/SmolSwarm-9B",
     "https://huggingface.co/DataifyResearch/Minimax-h3_Singularity_V3",
     "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/",
-    "https://blog.cloudflare.com/tepd-disaggregation/"
+    "https://blog.cloudflare.com/tepd-disaggregation/",
+    "https://openrouter.ai/tencent/hy4.1-flash",
+    "https://huggingface.co/facebook/ActionMeshV2",
+    "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+    "https://aws.amazon.com/blogs/machine-learning/how-hewlett-packard-enterprise-hpe-built-multicloud-financial-management-with-aws-quick/",
+    "https://openai.com/index/animating-worlds"
   ]
 }
