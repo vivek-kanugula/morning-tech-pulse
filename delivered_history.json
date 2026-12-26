@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-25",
+  "last_delivered_date": "2026-12-26",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -53,7 +53,8 @@
     "HLD: Designing Bloom Filters & Count-Min Sketches for High-Throughput Stream Deduplication",
     "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation",
     "HLD: Designing Service Mesh & Envoy Sidecar Data Planes",
-    "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding"
+    "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding",
+    "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -319,7 +320,12 @@
     "can1357/oh-my-pi",
     "sgl-project/sglang",
     "Tencent/WeKnora",
-    "freeCodeCamp/devdocs"
+    "freeCodeCamp/devdocs",
+    "lapce/lapce",
+    "ComposioHQ/composio",
+    "QwenLM/qwen-code",
+    "GoogleChrome/lighthouse",
+    "reflex-dev/reflex"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -591,7 +597,17 @@
     "HPE deploys AI\u2011driven multicloud cost manager on AWS Quick",
     "How Hewlett Packard Enterprise (HPE) built multicloud financial management with AWS Quick",
     "OpenAI previews AI\u2011powered animation workflow",
-    "Animating worlds"
+    "Animating worlds",
+    "MoonshotAI launches Kimi\u202fK3.2\u202fFlash multimodal model",
+    "MoonshotAI ships Kimi K3.2 Flash",
+    "FermionResearch releases open\u2011weight Neutrino\u20112 text generator",
+    "FermionResearch releases Neutrino-2",
+    "AWS Quick enables personal \u2018second\u2011brain\u2019 agents for calendar and email automation",
+    "Seattle\u2019s inaugural AWS Quick User Group: smarter workdays with agentic AI",
+    "AWS Quick\u2019s agentic BI migration converts Tableau dashboards with a single chat",
+    "Centralize your dashboards in AWS Quick with agentic BI migration",
+    "Inference Cooperative offers a shared platform for low\u2011cost model serving",
+    "Inference Cooperative"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -668,6 +684,11 @@
     "https://huggingface.co/facebook/ActionMeshV2",
     "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
     "https://aws.amazon.com/blogs/machine-learning/how-hewlett-packard-enterprise-hpe-built-multicloud-financial-management-with-aws-quick/",
-    "https://openai.com/index/animating-worlds"
+    "https://openai.com/index/animating-worlds",
+    "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
+    "https://huggingface.co/FermionResearch/Neutrino-2",
+    "https://aws.amazon.com/blogs/machine-learning/seattles-inaugural-aws-quick-user-group-smarter-workdays-with-agentic-ai/",
+    "https://aws.amazon.com/blogs/machine-learning/centralize-your-dashboards-in-aws-quick-with-agentic-bi-migration/",
+    "https://docs.inference.coop/"
   ]
 }
