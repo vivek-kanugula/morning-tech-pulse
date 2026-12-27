@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-26",
+  "last_delivered_date": "2026-12-27",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -54,7 +54,8 @@
     "LLD: Asynchronous Logging Framework with Append-Only Buffer & Rotation",
     "HLD: Designing Service Mesh & Envoy Sidecar Data Planes",
     "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding",
-    "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)"
+    "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)",
+    "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -325,7 +326,12 @@
     "ComposioHQ/composio",
     "QwenLM/qwen-code",
     "GoogleChrome/lighthouse",
-    "reflex-dev/reflex"
+    "reflex-dev/reflex",
+    "pixijs/pixijs",
+    "THU-MAIC/OpenMAIC",
+    "abhigyanpatwari/GitNexus",
+    "DIYgod/RSSHub",
+    "erkamyaman/rust-anything"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -607,7 +613,17 @@
     "AWS Quick\u2019s agentic BI migration converts Tableau dashboards with a single chat",
     "Centralize your dashboards in AWS Quick with agentic BI migration",
     "Inference Cooperative offers a shared platform for low\u2011cost model serving",
-    "Inference Cooperative"
+    "Inference Cooperative",
+    "inclusionAI ships Ling-3.3-flash, a flash\u2011speed image\u2011to\u2011text model",
+    "inclusionAI releases Ling-3.3-flash",
+    "TelegramMessenger launches TinyASR, a lightweight speech\u2011to\u2011text model",
+    "TelegramMessenger releases TinyASR",
+    "ideogram\u2011ai unveils Ideogram\u20114.6\u2011dev\u2011Comfy for image\u2011to\u2011image generation",
+    "ideogram-ai releases Ideogram-4.6-dev-Comfy",
+    "OpenAI upgrades ChatGPT for Financial Services with GPT\u20116.3\u202fAstra",
+    "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+    "Anthropic showcases large\u2011scale AI agent orchestration",
+    "Inside Anthropic, AI agents run the show and humans try to catch up"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -689,6 +705,11 @@
     "https://huggingface.co/FermionResearch/Neutrino-2",
     "https://aws.amazon.com/blogs/machine-learning/seattles-inaugural-aws-quick-user-group-smarter-workdays-with-agentic-ai/",
     "https://aws.amazon.com/blogs/machine-learning/centralize-your-dashboards-in-aws-quick-with-agentic-bi-migration/",
-    "https://docs.inference.coop/"
+    "https://docs.inference.coop/",
+    "https://huggingface.co/inclusionAI/Ling-3.3-flash",
+    "https://huggingface.co/TelegramMessenger/TinyASR",
+    "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
+    "https://openai.com/index/chatgpt-financial-services-updates",
+    "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/"
   ]
 }
