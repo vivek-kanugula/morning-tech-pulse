@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-27",
+  "last_delivered_date": "2026-12-28",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -55,7 +55,8 @@
     "HLD: Designing Service Mesh & Envoy Sidecar Data Planes",
     "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding",
     "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)",
-    "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)"
+    "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)",
+    "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -331,7 +332,12 @@
     "THU-MAIC/OpenMAIC",
     "abhigyanpatwari/GitNexus",
     "DIYgod/RSSHub",
-    "erkamyaman/rust-anything"
+    "erkamyaman/rust-anything",
+    "alirezarezvani/claude-skills",
+    "yamadashy/repomix",
+    "getpaseo/paseo",
+    "google/elephant-goldfish-model",
+    "cockroachdb/cockroach"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -623,7 +629,12 @@
     "OpenAI upgrades ChatGPT for Financial Services with GPT\u20116.3\u202fAstra",
     "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
     "Anthropic showcases large\u2011scale AI agent orchestration",
-    "Inside Anthropic, AI agents run the show and humans try to catch up"
+    "Inside Anthropic, AI agents run the show and humans try to catch up",
+    "neuphonic releases neutts-mini-1",
+    "Zyphra releases ZONOS3-Small",
+    "nvidia releases NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+    "Sauers releases daughter-eim1",
+    "Dedicated cryptanalysis safeguards for Gemini"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -710,6 +721,11 @@
     "https://huggingface.co/TelegramMessenger/TinyASR",
     "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy",
     "https://openai.com/index/chatgpt-financial-services-updates",
-    "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/"
+    "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
+    "https://huggingface.co/neuphonic/neutts-mini-1",
+    "https://huggingface.co/Zyphra/ZONOS3-Small",
+    "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+    "https://huggingface.co/Sauers/daughter-eim1",
+    "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
   ]
 }
