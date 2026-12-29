@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-28",
+  "last_delivered_date": "2026-12-29",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -56,7 +56,8 @@
     "HLD: Designing Content Delivery Networks (CDN) & Dynamic Origin Shielding",
     "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)",
     "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)",
-    "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure"
+    "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure",
+    "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -337,7 +338,12 @@
     "yamadashy/repomix",
     "getpaseo/paseo",
     "google/elephant-goldfish-model",
-    "cockroachdb/cockroach"
+    "cockroachdb/cockroach",
+    "the-shop/mitnc",
+    "anomalyco/blood",
+    "LewisOrton/tailremote",
+    "HuhDept/WinRust",
+    "meta/rocksdb"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -634,7 +640,12 @@
     "Zyphra releases ZONOS3-Small",
     "nvidia releases NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
     "Sauers releases daughter-eim1",
-    "Dedicated cryptanalysis safeguards for Gemini"
+    "Dedicated cryptanalysis safeguards for Gemini",
+    "6 ways to stick to your 2027 resolutions with Search",
+    "Astryx: Building a Design System With the Community",
+    "How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore",
+    "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
+    "Re-architecting GitHub\u2019s DNS: Building a simpler, more resilient stack"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -726,6 +737,11 @@
     "https://huggingface.co/Zyphra/ZONOS3-Small",
     "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
     "https://huggingface.co/Sauers/daughter-eim1",
-    "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+    "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+    "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/",
+    "https://engineering.fb.com/2026/12/28/open-source/astryx-building-a-design-system-with-the-community/",
+    "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+    "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+    "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/"
   ]
 }
