@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-29",
+  "last_delivered_date": "2026-12-30",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -57,7 +57,8 @@
     "LLD: Rate Limiter Library at Code Level (Token Bucket & Sliding Window)",
     "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)",
     "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure",
-    "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract"
+    "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract",
+    "HLD: Designing Reverse Proxies & HTTP/3 QUIC Edge Termination Networks"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -343,7 +344,12 @@
     "anomalyco/blood",
     "LewisOrton/tailremote",
     "HuhDept/WinRust",
-    "meta/rocksdb"
+    "meta/rocksdb",
+    "vadimdemedes/ink",
+    "Textualize/textual",
+    "dmlc/xgboost",
+    "nsqio/nsq",
+    "systemdesign42/system-design-academy"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -645,7 +651,15 @@
     "Astryx: Building a Design System With the Community",
     "How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore",
     "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
-    "Re-architecting GitHub\u2019s DNS: Building a simpler, more resilient stack"
+    "Re-architecting GitHub\u2019s DNS: Building a simpler, more resilient stack",
+    "Meta ships Muse Glimmer 1.5",
+    "openbmb releases MiniCPM-o-5_5",
+    "sand\u2011ai releases MAGI\u20112",
+    "sand-ai releases MAGI-2",
+    "Reuse Layer: governed catalog for AI assets",
+    "Reuse Layer: What compounds when AI engineers leave the room",
+    "Amazon Bedrock AgentCore for governed model access",
+    "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -742,6 +756,11 @@
     "https://engineering.fb.com/2026/12/28/open-source/astryx-building-a-design-system-with-the-community/",
     "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
     "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
-    "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/"
+    "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/",
+    "https://openrouter.ai/meta/muse-glimmer-1.5",
+    "https://huggingface.co/openbmb/MiniCPM-o-5_5",
+    "https://huggingface.co/sand-ai/MAGI-2",
+    "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
+    "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/"
   ]
 }
