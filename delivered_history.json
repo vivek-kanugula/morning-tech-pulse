@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-30",
+  "last_delivered_date": "2026-12-31",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -58,7 +58,8 @@
     "HLD: Designing a Distributed Job Scheduler (Cron at Global Scale)",
     "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure",
     "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract",
-    "HLD: Designing Reverse Proxies & HTTP/3 QUIC Edge Termination Networks"
+    "HLD: Designing Reverse Proxies & HTTP/3 QUIC Edge Termination Networks",
+    "HLD: Designing a Social Media News Feed (Twitter / Instagram)"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -349,7 +350,12 @@
     "Textualize/textual",
     "dmlc/xgboost",
     "nsqio/nsq",
-    "systemdesign42/system-design-academy"
+    "systemdesign42/system-design-academy",
+    "t8y2/dbx",
+    "trinodb/trino",
+    "AstrBotDevs/AstrBot",
+    "milvus-io/milvus",
+    "paperless-ngx/paperless-ngx"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -659,7 +665,17 @@
     "Reuse Layer: governed catalog for AI assets",
     "Reuse Layer: What compounds when AI engineers leave the room",
     "Amazon Bedrock AgentCore for governed model access",
-    "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore"
+    "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore",
+    "OpenAI launches GPT-6.2 Cyber for security\u2011focused code assistance",
+    "OpenAI ships GPT-6.2 Cyber",
+    "Qwen unveils Qwen4\u201135B\u2011A3B, an open\u2011weight multimodal text\u2011to\u2011text engine",
+    "Qwen releases Qwen4-35B-A3B",
+    "Meta releases stem\u2011fission, an open\u2011weight audio\u2011to\u2011audio transformer",
+    "facebook releases stem-fission",
+    "AWS adds Generative AI inference recommendations to SageMaker HyperPod",
+    "Amazon SageMaker Optimized Generative AI inference recommendations are now available on your Amazon SageMaker HyperPod clusters",
+    "Senpex deploys a logistics MCP server using Amazon Bedrock AgentCore",
+    "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -761,6 +777,11 @@
     "https://huggingface.co/openbmb/MiniCPM-o-5_5",
     "https://huggingface.co/sand-ai/MAGI-2",
     "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
-    "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/"
+    "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+    "https://openrouter.ai/openai/gpt-6.2-cyber",
+    "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "https://huggingface.co/facebook/stem-fission",
+    "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
+    "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/"
   ]
 }
