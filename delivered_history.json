@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2026-12-31",
+  "last_delivered_date": "2027-01-01",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -59,7 +59,8 @@
     "LLD: In-Memory Pub-Sub Event Bus with Topic Subscriptions & Backpressure",
     "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract",
     "HLD: Designing Reverse Proxies & HTTP/3 QUIC Edge Termination Networks",
-    "HLD: Designing a Social Media News Feed (Twitter / Instagram)"
+    "HLD: Designing a Social Media News Feed (Twitter / Instagram)",
+    "HLD: Designing Database Sharding & Partition Key Topologies"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -355,7 +356,12 @@
     "trinodb/trino",
     "AstrBotDevs/AstrBot",
     "milvus-io/milvus",
-    "paperless-ngx/paperless-ngx"
+    "paperless-ngx/paperless-ngx",
+    "dragonflydb/dragonfly",
+    "influxdata/influxdb",
+    "chroma-core/chroma",
+    "valkey-io/valkey",
+    "HKUDS/Vibe-Trading"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -675,7 +681,14 @@
     "AWS adds Generative AI inference recommendations to SageMaker HyperPod",
     "Amazon SageMaker Optimized Generative AI inference recommendations are now available on your Amazon SageMaker HyperPod clusters",
     "Senpex deploys a logistics MCP server using Amazon Bedrock AgentCore",
-    "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore"
+    "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore",
+    "vllm\u2011sr releases mobius\u20111\u2011flash",
+    "vllm-sr releases mobius-1-flash",
+    "inclusionAI releases Agent\u2011Venus\u201135BA3B",
+    "inclusionAI releases Agent-Venus-35BA3B",
+    "Reduce block storage costs with Amazon EBS Adaptive Volumes and AWS Transform",
+    "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+    "ChatGPT Desktop uploads local code with training and analytics off"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -782,6 +795,11 @@
     "https://huggingface.co/Qwen/Qwen4-35B-A3B",
     "https://huggingface.co/facebook/stem-fission",
     "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
-    "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/"
+    "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+    "https://huggingface.co/vllm-sr/mobius-1-flash",
+    "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B",
+    "https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/",
+    "https://huggingface.co/blog/agentic-resource-discovery",
+    "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
   ]
 }
