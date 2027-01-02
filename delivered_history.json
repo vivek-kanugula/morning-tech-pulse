@@ -1,5 +1,5 @@
 {
-  "last_delivered_date": "2027-01-01",
+  "last_delivered_date": "2027-01-02",
   "delivered_topics": [
     "System Design: Distributed Rate Limiting & Token Bucket Algorithms",
     "System Design: Idempotency Keys & Safe API Retries",
@@ -60,7 +60,8 @@
     "HLD: Designing Zero-Downtime Database Schema Migrations with Expand/Contract",
     "HLD: Designing Reverse Proxies & HTTP/3 QUIC Edge Termination Networks",
     "HLD: Designing a Social Media News Feed (Twitter / Instagram)",
-    "HLD: Designing Database Sharding & Partition Key Topologies"
+    "HLD: Designing Database Sharding & Partition Key Topologies",
+    "LLD: Movie Ticket Booking System with Concurrent Seat Locking"
   ],
   "delivered_repos": [
     "prisma/prisma",
@@ -361,7 +362,12 @@
     "influxdata/influxdb",
     "chroma-core/chroma",
     "valkey-io/valkey",
-    "HKUDS/Vibe-Trading"
+    "HKUDS/Vibe-Trading",
+    "Vonng/ddia",
+    "rqlite/rqlite",
+    "Donchitos/Claude-Code-Game-Studios",
+    "pola-rs/polars",
+    "servo/servo"
   ],
   "delivered_breakthroughs": [
     "Time Series Structure Learning with Local Causal Parent Discovery",
@@ -688,7 +694,17 @@
     "inclusionAI releases Agent-Venus-35BA3B",
     "Reduce block storage costs with Amazon EBS Adaptive Volumes and AWS Transform",
     "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
-    "ChatGPT Desktop uploads local code with training and analytics off"
+    "ChatGPT Desktop uploads local code with training and analytics off",
+    "River launches River-1 Base, a raw\u2011text continuation model",
+    "River-1 Base",
+    "Agnes\u2011AI releases Agnes\u20113.1\u2011Flash for fast image\u2011to\u2011text captioning",
+    "Agnes-AI releases Agnes-3.1-Flash",
+    "Alissonerdx ships MAGI\u20112\u2011ComfyUI, a text\u2011to\u2011video diffusion model",
+    "Alissonerdx releases MAGI-2-ComfyUI",
+    "Dropbox automates product launch docs with AWS Quick",
+    "Dropbox transforms product launch process with AWS Quick",
+    "GitHub showcases coding agents that automate Git workflows",
+    "Coding agents, automation, and Git under the hood: Top blog posts of 2026"
   ],
   "delivered_urls": [
     "https://openrouter.ai/google/gemini-nano-banana-3",
@@ -800,6 +816,11 @@
     "https://huggingface.co/inclusionAI/Agent-Venus-35BA3B",
     "https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/",
     "https://huggingface.co/blog/agentic-resource-discovery",
-    "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+    "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+    "https://openrouter.ai/river/river-1-base",
+    "https://huggingface.co/Agnes-AI/Agnes-3.1-Flash",
+    "https://huggingface.co/Alissonerdx/MAGI-2-ComfyUI",
+    "https://aws.amazon.com/blogs/machine-learning/dropbox-transforms-product-launch-process-with-aws-quick/",
+    "https://blog.github.com/ai-and-ml/generative-ai/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026/"
   ]
 }
